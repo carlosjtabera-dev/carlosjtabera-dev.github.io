@@ -62,6 +62,39 @@ const LESSONS = [
 <tr><td>¿Qué garantiza?</td><td>El camino con <b>menos aristas</b></td><td>Nada: encuentra <i>un</i> camino</td></tr></table></div>
 <p><b>El bucle (los dos iguales):</b></p>
 <ol><li>Saca un nodo de la cola/pila.</li><li>Si <b>ya está en el árbol</b> → se descarta y sacas otro.</li><li>Si no, entra en el árbol (anota de quién viene).</li><li>Mete sus vecinos que no estén en el árbol, <b>en orden alfabético</b>.</li></ol>
+<p><b>Pseudocódigo:</b></p>
+<pre class="ps">bfs(graph, start, end) -> path
+  T = {}; Q = <span class="hl">Queue</span>([start])         # cola FIFO
+  parent[start] = None
+  while not Q.empty:
+    node = Q.<span class="hl">pop_first</span>              # sale el que entró PRIMERO
+    if node in T: continue           # ya está en el árbol → tira
+    T.add(node)
+    if node == end: return build_path(parent, end)
+    for n in sorted(node.neighbors):  # orden alfabético
+      if n not in T:
+        if n not in parent: parent[n] = node
+        Q.push(n)
+  return None                        # no hay camino</pre>
+<pre class="ps">dfs(graph, start, end) -> path
+  T = {}; S = <span class="hl">Stack</span>([start])         # pila LIFO
+  parent[start] = None
+  while not S.empty:
+    node = S.<span class="hl">pop_last</span>               # sale el que entró el ÚLTIMO
+    if node in T: continue
+    T.add(node)
+    if node == end: return build_path(parent, end)
+    for n in sorted(node.neighbors):  # orden alfabético
+      if n not in T:
+        parent[n] = node             # en la pila manda el último que lo mete
+        S.push(n)
+  return None</pre>
+<pre class="ps">build_path(parent, end) -> path
+  path = []; node = end
+  while node != None:
+    path.insert_first(node)          # ir hacia atrás con «viene de»
+    node = parent[node]
+  return path</pre>
 <p><b>Truco de la pila:</b> si metes A, B, C en ese orden, sale primero <b>C</b>. Por eso DFS explora "al revés" del orden alfabético.</p>
 <div class="nb">BFS = cola (sale el primero que entró) → capas → menos aristas.<br>DFS = pila (sale el último que entró) → al fondo.<br>Nodo repetido al sacar → se descarta.</div>`,
   ejemplos: [
@@ -328,6 +361,30 @@ for n in node.neighbors: Q.add(n, {g = info.g + w, h = h(n), <span class="hl">f 
 <tr><td>Greedy (voraz)</td><td><code>h</code></td><td>No: solo mira lo que parece que falta</td></tr>
 <tr><td>A*</td><td><code>g + h</code></td><td>Sí, si h es consistente (o admisible en la versión sin T)</td></tr></table></div>
 <p><b>Ojo:</b> lo que devuelves es siempre <b>g</b> (el coste real), no f.</p>
+<p><b>Pseudocódigo completo:</b></p>
+<pre class="ps">astar(graph, start, end, h) -> cost
+  T = {}; Q = [start: {g = 0, f = h(start)}]
+  while not Q.empty:
+    node, info = Q.<span class="hl">pop_less_f</span>          # saca el de MENOR f
+    if node in T: continue
+    T[node] = info.g
+    if node == end: return info.g      # devuelvo g, no f
+    for n in node.neighbors:
+      if n not in T:
+        g = info.g + node.distance(n)
+        Q.add(n, {g = g, <span class="hl">f = g + h(n)</span>})</pre>
+<pre class="ps">greedy(graph, start, end, h) -> cost
+  T = {}; Q = [start: {g = 0, f = h(start)}]
+  while not Q.empty:
+    node, info = Q.<span class="hl">pop_less_f</span>
+    if node in T: continue
+    T[node] = info.g
+    if node == end: return info.g
+    for n in node.neighbors:
+      if n not in T:
+        g = info.g + node.distance(n)
+        Q.add(n, {g = g, <span class="hl">f = h(n)</span>})   # solo la estimación</pre>
+<p class="mut">A* ponderado: igual que A* pero con <code>f = g + 2·h(n)</code>.</p>
 <div class="nb">Dijkstra f = g · Greedy f = h · A* f = g + h. Saco el menor f; devuelvo g.<br>h = 0 → A* = Dijkstra.</div>`,
   ejemplos: [
     { kind: 'graph', title: 'Ejemplo 1 · Greedy (f = h)', graph: 'g6', mode: 'greedy', start: 'S', end: 'M',
@@ -402,6 +459,15 @@ for n in node.neighbors: Q.add(n, {g = info.g + w, h = h(n), <span class="hl">f 
 <tr><td><b>Maximax</b></td><td>su <b>mejor</b> resultado</td><td>el mayor de esos mejores</td><td>optimista</td></tr>
 <tr><td><b>MEU</b></td><td>su <b>esperanza</b>: Σ p·resultado</td><td>la mayor esperanza</td><td>pondera el riesgo</td></tr></table></div>
 <p><b>Árboles de decisión:</b> se resuelven <b>de abajo arriba</b>. En un nodo de <b>azar</b> (●) calculas la media ponderada; en un nodo de <b>decisión</b> (▲) eliges el mejor hijo. Es como minimax, cambiando MIN por AZAR.</p>
+<p><b>Pseudocódigo (expectiminimax):</b> sirve para árboles de decisión y para juegos con azar.</p>
+<pre class="ps">function expectiminimax(node) {
+  if (node is leaf) return utility(node)
+  if (node is max):                    # ▲ decisión / MAX
+    return max(expectiminimax(c) for c in node.children)
+  if (node is min):                    # ▼ rival que juega bien
+    return min(expectiminimax(c) for c in node.children)
+  if (node is chance):                 # ● azar
+    return <span class="hl">Σ P(c) · expectiminimax(c)</span>  for c in node.children }</pre>
 <div class="nb">Maximin = max de los mínimos. Maximax = max de los máximos. MEU = max de las esperanzas.<br>Árbol: de abajo arriba; azar → media, decisión → máximo.</div>`,
   ejemplos: [
     { kind: 'html', title: 'Ejemplo 1 · Póquer: pasar o apostar (resuelto)', html: `
@@ -470,6 +536,25 @@ for n in node.neighbors: Q.add(n, {g = info.g + w, h = h(n), <span class="hl">f 
 <li><b>β</b> = lo mejor que <b>MIN</b> ya tiene garantizado (empieza en +∞). Solo lo actualiza un nodo MIN: <code>β = min(β, hijo)</code>.</li>
 <li>α y β <b>bajan</b> de padre a hijo (el hijo empieza con los del padre).</li>
 <li>Después de cada hijo: si <b>α ≥ β → poda</b> el resto de hijos.</li></ul>
+<p><b>Pseudocódigo:</b></p>
+<pre class="ps">function alphabeta(state, depth, α, β, player) {
+  if (state is terminal or depth == 0) return h(state)
+  if (player is max):
+    value = −∞
+    for child of state:
+      value = max(value, alphabeta(child, depth-1, α, β, min))
+      <span class="hl">α = max(α, value)</span>
+      if (<span class="hl">α ≥ β</span>) break            # poda: MIN nunca dejará llegar aquí
+    return value
+  else:
+    value = +∞
+    for child of state:
+      value = min(value, alphabeta(child, depth-1, α, β, max))
+      <span class="hl">β = min(β, value)</span>
+      if (<span class="hl">α ≥ β</span>) break            # poda: MAX ya tiene algo mejor
+    return value }
+
+<span class="hl">alphabeta(root, depth, −∞, +∞, max)</span>      # llamada inicial</pre>
 <p><b>Por qué:</b> si en un nodo MIN β baja hasta α, MIN ya puede dejar a MAX en ≤ β, pero MAX ya tiene α en otra rama. MAX nunca entrará aquí → no hace falta mirar más.</p>
 <p><b>Orden:</b> si los mejores hijos se miran primero, se poda mucho más.</p>
 <div class="nb">α (MAX) = max(α, hijo) · β (MIN) = min(β, hijo) · se pasan hacia abajo · poda si α ≥ β.<br>Mismo resultado que minimax; mejores hijos primero → más poda.</div>`,
