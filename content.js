@@ -109,9 +109,9 @@ const LESSONS = [
   ],
   ex: [
     { id: 'bfs1', kind: 'graph', title: 'Ejercicio 1 · BFS', graph: 'g7', mode: 'bfs', start: 'S', end: 'M',
-      intro: 'Aplica <b>búsqueda en anchura</b> desde <b>S</b> hasta <b>M</b>. Vecinos en orden alfabético. Indica en qué orden entran los nodos al árbol de búsqueda y qué camino devuelve.' },
+      intro: '<b>La red de metro.</b> Estás en la estación <b>S</b> y quieres llegar a la estación <b>M</b> haciendo el <b>menor número de paradas</b>: lo que tarde cada tramo da igual. Aplica <b>búsqueda en anchura (BFS)</b>, metiendo los vecinos en orden alfabético. Indica en qué orden entran las estaciones al árbol de búsqueda y qué camino devuelve.' },
     { id: 'dfs1', kind: 'graph', title: 'Ejercicio 2 · DFS con backtracking', graph: 'g7', mode: 'dfs', start: 'S', end: 'M',
-      intro: 'Mismo grafo con <b>DFS con backtracking</b> (pila). Indica el orden de exploración y el camino devuelto. ¿Es el mismo que con BFS?' },
+      intro: '<b>El robot en el laberinto.</b> Ahora el mismo mapa es un laberinto: cada nodo es una sala y cada arista un pasillo. Un robot sale de <b>S</b> y busca la salida <b>M</b> metiéndose por un pasillo hasta el fondo y volviendo atrás cuando no sale: <b>DFS con backtracking</b> (pila; vecinos en orden alfabético). ¿En qué orden visita las salas y qué camino encuentra? ¿Es el mismo que con BFS?' },
     { id: 'busq-q', kind: 'qa', title: 'Comprueba que lo tienes', steps: [
       { type: 'choice', q: 'Meto en la pila A, después B, después C. ¿Cuál sale primero?', opts: ['A', 'B', 'C'], ans: 'C', why: 'Pila = LIFO: sale el último que entró.' },
       { type: 'choice', q: 'En un grafo con pesos, BFS encuentra…', opts: ['El camino más barato', 'El camino con menos aristas', 'Siempre el peor camino'], ans: 'El camino con menos aristas', why: 'BFS va por capas y no mira los pesos. Para el más barato necesitas Dijkstra.' },
@@ -156,7 +156,7 @@ const LESSONS = [
   ],
   ex: [
     { id: 'dijk1', kind: 'graph', title: 'Ejercicio 1 · Dijkstra', graph: 'g9', mode: 'sum', start: 'S', end: 'M',
-      intro: 'Las aristas son minutos. Calcula con Dijkstra el camino más rápido de <b>S</b> a <b>M</b>: en cada paso, qué nodo sale de Q y qué metes para sus vecinos. Al final verás la ruta en azul.' },
+      intro: '<b>La ambulancia.</b> Una ambulancia sale del hospital <b>S</b> y tiene que llegar cuanto antes al accidente en <b>M</b>. Cada arista es una calle y su peso, los minutos que se tarda en recorrerla. Encuentra con <b>Dijkstra</b> la ruta <b>más rápida</b> y cuánto tarda: en cada paso indica qué nodo sale de Q y qué metes para sus vecinos. Empates: orden alfabético.' },
     { id: 'dijkP', kind: 'graph', title: 'Ejercicio 2 · El grafo del parcial, con Dijkstra normal', graph: 'gP', mode: 'sum', start: 'A2', end: 'D2',
       intro: 'Es el mapa de gasolineras de tu parcial: aristas = litros entre gasolineras, de <b>A2</b> a <b>D2</b>. Aquí haz lo que hiciste en el examen, Dijkstra <b>normal</b> (suma). Luego, en «Variantes paso a paso», harás el que se pedía de verdad.',
       outro: 'Esto da el viaje con menos litros en total (23), pero pasa por A2–B2 = 11: necesitarías un depósito de 11. El parcial pedía otra cosa.' },
@@ -403,9 +403,9 @@ for n in node.neighbors: Q.add(n, {g = info.g + w, h = h(n), <span class="hl">f 
   ],
   ex: [
     { id: 'astar1', kind: 'graph', title: 'Ejercicio 1 · A*', graph: 'g10', mode: 'astar', start: 'S', end: 'M',
-      intro: 'Aplica <b>A*</b> de <b>S</b> a <b>M</b> con la heurística que aparece bajo cada nodo (h(S)=8, h(A)=7, h(B)=5, h(C)=4, h(D)=1, h(M)=0). En cada vecino calcula f = g + h. Empates: orden alfabético.' },
+      intro: '<b>El GPS.</b> El navegador de tu coche busca la ruta de <b>S</b> a <b>M</b>. Las aristas son km por carretera y, debajo de cada ciudad, el GPS tiene una <b>estimación h</b> de los km que faltan hasta M (h(S)=8, h(A)=7, h(B)=5, h(C)=4, h(D)=1, h(M)=0). Aplica <b>A*</b>: para cada vecino calcula g (km reales) y f = g + h. Empates: orden alfabético. ¿Qué ruta devuelve y cuántos km son?' },
     { id: 'greedy1', kind: 'graph', title: 'Ejercicio 2 · Greedy, mismo grafo', graph: 'g10', mode: 'greedy', start: 'S', end: 'M',
-      intro: 'Ahora con <b>búsqueda voraz</b> (f = h). ¿Llega por el mismo sitio? ¿Con el mismo coste real g?' },
+      intro: '<b>El GPS barato.</b> Otro navegador más simple usa <b>búsqueda voraz</b>: solo mira la estimación de lo que falta (f = h) y no lo que ya ha recorrido. Mismo mapa, de <b>S</b> a <b>M</b>. ¿Va por el mismo sitio que A*? ¿Cuántos km recorre de verdad (g)?' },
     { id: 'astar-q', kind: 'qa', title: 'Ejercicio 3 · Compara (ejemplos 1 y 2)', steps: [
       { type: 'choice', q: 'Greedy llegó con coste 11 y A* con 8. ¿Cuál es el óptimo?', opts: ['A* (8)', 'Greedy (11)'], ans: 'A* (8)', why: 'A* suma lo ya gastado (g) y no se deja engañar por una h que parece buena.' },
       { type: 'choice', q: '¿Qué f usa cada uno?', opts: ['Dijkstra f=g · Greedy f=h · A* f=g+h', 'Dijkstra f=h · Greedy f=g · A* f=g·h'], ans: 'Dijkstra f=g · Greedy f=h · A* f=g+h' },

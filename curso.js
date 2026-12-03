@@ -205,3 +205,16 @@ LESSONS.push({
       intro: '<b>1_3_Stones</b> con 5 piedras: cada turno se quitan 1, 2 o 3; gana quien hace la <b>última jugada</b>. Cada rama dice cuántas piedras se quitan. Hoja +1 = gana el que empieza (MAX), −1 = gana el segundo. ¿Quién gana y qué tiene que hacer?' }
   ]
 });
+
+/* Los ejercicios de clase también dentro de la lección de su tema */
+(() => {
+  const clase = LESSONS.find(l => l.id === 'curso3').ex, L = id => LESSONS.find(l => l.id === id);
+  const put = (lesson, ids) => {
+    const ex = L(lesson).ex, k = ex.findIndex(e => e.kind === 'qa' && /^Comprueba/.test(e.title));
+    const items = ids.map(id => { const e = clase.find(x => x.id === id); return { ...e, id: lesson.slice(0, 4) + '-' + id, title: '📚 De clase · ' + e.title.replace(/^Ejercicio \d+ · /, '') }; });
+    ex.splice(k < 0 ? ex.length : k, 0, ...items);
+  };
+  put('dijkstra', ['c-exam1', 'c-exam2', 'c-exam3', 'c-jarras', 'c-linterna', 'c-neg']);
+  put('practica-variantes', ['c-sp']);
+  put('heuristicas', ['c-adm', 'c-aristaX']);
+})();
