@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sé el mejor en IA</title>
+<meta name="author" content="Carlos Tabera">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a href="#/" class="brand">Sé el mejor en <span>IA</span></a>
+  <nav id="topnav" class="topnav"></nav>
+  <button id="asisBtn" onclick="window.openAsistente && openAsistente()">🤖 Consultar al asistente</button>
+  <div class="prog"><span id="progtxt"></span><div class="bar"><i id="progbar"></i></div></div>
+</header>
+<main id="app"></main>
+<button id="arriba" onclick="scrollTo({top:0,behavior:'smooth'})" title="Volver arriba">↑</button>
+<button id="menuBtn" onclick="toggleMenu()" title="Índice: ir a cualquier parte" aria-label="Índice">☰</button>
+<nav id="menuPanel" aria-label="Índice"></nav>
+<footer class="foot">Creado por <b>Carlos Tabera</b> · IA, Temas 3 (búsqueda de caminos) y 4 (incertidumbre y juegos). Tu progreso se guarda solo en este navegador.</footer>
+<script src="engine.js"></script>
+<script src="content.js"></script>
+<script src="variantes.js"></script>
+<script src="curso.js"></script>
+<script src="ayuda.js"></script>
+<script src="examen.js"></script>
+<script src="progreso.js"></script>
+<script src="app.js"></script>
+<script src="asistente.js"></script>
+</body>
+</html>
