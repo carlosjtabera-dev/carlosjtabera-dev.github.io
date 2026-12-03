@@ -351,3 +351,10 @@ body.menu-open #menuPanel{opacity:1;pointer-events:auto;transform:none}
 #asis .msgs{min-height:60px}
 #asis .inp{flex-shrink:0}
 #asis .kerr{color:#8a1f1f;background:#fde8e8;padding:6px 10px;border-radius:8px;margin-top:8px}
+details.lxl{margin:-4px 0 14px;border:1px solid var(--bd);border-radius:8px;padding:6px 12px;background:var(--card)}
+details.lxl summary{cursor:pointer;font-weight:700;font-size:14.5px}
+details.lxl table{border-collapse:collapse;width:100%;margin:8px 0 4px;font-size:14px}
+details.lxl td{border-top:1px solid var(--bd);padding:6px 8px;vertical-align:top}
+details.lxl td:first-child{width:42%}
+details.lxl code{white-space:pre-wrap;word-break:break-word;font-size:12.5px}
+@media(max-width:640px){details.lxl td{display:block;width:auto!important;border:0;padding:2px 0}details.lxl tr{display:block;border-top:1px solid var(--bd);padding:6px 0}}
