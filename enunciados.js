@@ -61,12 +61,12 @@ ${resp ? `<details><summary>Ver respuestas de los apartados teóricos</summary>$
     titulo: 'El mapa del parcial: litros totales',
     historia: 'Una empresa de transporte tiene una red de gasolineras dispuesta en cuadrícula. Cada camión sale de la gasolinera <b>A2</b> y tiene que llegar a <b>D2</b>. La tabla indica los <b>litros de combustible</b> que se gastan en cada tramo entre dos gasolineras vecinas. La empresa quiere la ruta que gaste el <b>mínimo total de litros</b>.',
     unidad: 'litros', nota: SIN, leg: GAS,
-    preg: ['Representa el problema como un grafo y di cuál es el coste de una ruta.',
+    preg: ['Representa el problema como un grafo: ¿qué son los nodos, las aristas y los pesos? En general, ¿cómo se calcula lo que gasta una ruta cualquiera (sin hacer cuentas)?',
       '¿Qué algoritmo usarías y por qué?',
-      '✏️ Aplica Dijkstra de <b>A2</b> a <b>D2</b> mostrando Q y T en cada paso (empates: orden alfabético).',
-      '✏️ ¿Cuál es la ruta y cuántos litros gasta en total?',
+      '✏️ Aplica Dijkstra de <b>A2</b> a <b>D2</b> mostrando Q y T en cada paso (empates: orden alfabético). Aquí se pide el <b>proceso</b>: la tabla de pasos.',
+      '✏️ Con lo que te ha salido, da el <b>resultado</b>: ¿qué ruta gasta menos y cuántos litros son en total?',
       'Si el camión tiene que hacer esa ruta, ¿qué tamaño mínimo de depósito necesita? ¿Es la ruta que minimiza el depósito?'],
-    resp: ['<b>1.</b> Grafo no dirigido: nodos = gasolineras, aristas = tramos, peso = litros. Coste de una ruta = <b>suma</b> de los litros.',
+    resp: ['<b>1.</b> Grafo no dirigido: nodos = gasolineras, aristas = tramos, peso = litros. Lo que gasta una ruta es la <b>suma</b> de los litros de sus tramos (por ejemplo, A2 → A1 → B1 = 5 + 4 = 9). Es la definición, todavía no la ruta buena.',
       '<b>2.</b> Dijkstra normal: buscamos la mínima suma y todos los pesos son positivos.',
       '<b>5.</b> El depósito tiene que cubrir el tramo más largo de la ruta. Minimizar el depósito es <b>otro problema</b> (Dijkstra con max): lo haces en «Variantes paso a paso».']
   });
