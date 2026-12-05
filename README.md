@@ -13,7 +13,7 @@ No hay que instalar nada: se abre en el navegador, en el ordenador o en el móvi
 | | |
 |---|---|
 | 📖 **Teoría** | Cada lección explica la idea con ejemplos resueltos y lo que hay que apuntar en el cuaderno. |
-| ✏️ **Ejercicios** | 56 ejercicios en los que haces tú cada paso: sacar de la cola, actualizar valores, podar ramas… Incluye los ejercicios de clase. |
+| ✏️ **Ejercicios** | 76 ejercicios en los que haces tú cada paso: sacar de la cola, actualizar valores, podar ramas… Incluye los ejercicios de clase y los 16 ejercicios propuestos del Tema 3. |
 | 🧭 **Guía y solución** | Si te atascas, la guía te dice cómo plantearlo y la solución te lo enseña paso a paso. |
 | 📝 **Modo examen** | Genera un examen nuevo cada vez, con otros números y sin decirte de qué tipo es cada problema. Te pone nota del 0 al 10. |
 | 📈 **Mi progreso** | Tu evolución en los exámenes, qué se te da mejor, qué repasar, rachas y logros. |
@@ -22,7 +22,7 @@ No hay que instalar nada: se abre en el navegador, en el ordenador o en el móvi
 ## Temario
 
 **Tema 3 · Búsqueda de caminos**
-BFS y DFS · Dijkstra · Variantes de Dijkstra (max, min, producto, peajes, número de tramos) · Demostración y complejidad · Heurísticas (admisibles y consistentes) · Greedy, A* y A* ponderado · Ejercicios de clase
+BFS y DFS · Dijkstra · Variantes de Dijkstra (max, min, producto, peajes, número de tramos) · Demostración y complejidad · Heurísticas (admisibles y consistentes) · Greedy, A* y A* ponderado · Ejercicios de clase · Ejercicios propuestos (3.e00)
 
 **Tema 4 · Incertidumbre y juegos**
 Probabilidad y Bayes · Redes bayesianas · Decidir con incertidumbre (maximin, maximax, utilidad esperada) · Minimax · Poda alfa-beta · Expectiminimax · Ejercicios de clase

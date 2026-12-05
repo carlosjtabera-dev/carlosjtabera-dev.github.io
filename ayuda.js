@@ -28,7 +28,7 @@ function guiaHTML(ex, l) {
       const ini = m.heur ? `f = h(${s})` : fmt(m.start);
       h += `<p>${MODE_TIP[ex.mode] || ''}</p>
 <ol><li>Q = [${s}: ${ini}], T vacío.</li>
-<li>Saca de Q el de valor <b>${m.better === 'greater' ? 'mayor' : 'menor'}</b>${m.heur ? ' (por f)' : ''} (empate: orden alfabético). Si ya está en T, tíralo.</li>
+<li>Saca de Q el de valor <b>${m.better === 'greater' ? 'mayor' : 'menor'}</b>${m.heur ? ' (por f)' : ''} (empate: ${ex.tieDesc ? 'gana la letra <b>mayor</b>' : 'orden alfabético'}). Si ya está en T, tíralo.</li>
 <li>Pásalo a T con su valor y de dónde viene. ¿Es <b>${e}</b>? Para.</li>
 <li>Para cada vecino n que no esté en T${ex.blocked ? ` (y que no sea ${ex.blocked.join(', ')}, que está cerrada)` : ''}: <code>Q.add(n, ${m.qadd})</code>.</li>
 <li>Vuelve al paso 2.</li><li>La ruta sale siguiendo «viene de» hacia atrás desde ${e}.</li></ol>`;
@@ -102,9 +102,9 @@ function mountGuided(el, ex) {
     return c;
   };
   const allPaths = end => {
-    const out = [];
+    const out = []; let calls = 0;
     const go = p => {
-      if (out.length > 300) return;
+      if (out.length > 300 || ++calls > 20000) return;
       const n = p[p.length - 1];
       if (n === end) { out.push(p.slice()); return; }
       for (const x of nbrs(G, n, ex)) if (!p.includes(x.n)) { p.push(x.n); go(p); p.pop(); }
@@ -147,7 +147,7 @@ function mountGuided(el, ex) {
   function question(q) {
     const st = q.st;
     if (q.t === 'pop') return isList ? `¿Qué nodo sale ahora de ${m.fifo ? 'la cola' : 'la pila'}?` : '¿Qué nodo sale ahora de Q?';
-    if (q.t === 'push') return `Exploras <b>${st.node}</b>${m.heur ? ` (lleva g = ${q.it.cg})` : ` (lleva ${fmt(q.it.c)})`}. Su vecino <b>${q.it.n}</b> está a una arista de <b>${q.it.w}</b>${m.heur ? ` y h(${q.it.n}) = ${q.it.h}` : ''}. ¿Qué valor metes en Q para ${q.it.n}?`;
+    if (q.t === 'push') return `Exploras <b>${st.node}</b>${m.heur ? ` (lleva g = ${q.it.cg})` : ` (lleva ${fmt(q.it.c)})`}. ${G.enter ? `Entrar en su vecino <b>${q.it.n}</b> cuesta <b>${q.it.w}</b>` : `Su vecino <b>${q.it.n}</b> está a una arista de <b>${q.it.w}</b>`}${m.heur ? ` y h(${q.it.n}) = ${q.it.h}` : ''}. ¿Qué valor metes en Q para ${q.it.n}?`;
     if (q.t === 'cost') return `<b>${st.e.node}</b> ha salido de Q: ya es definitivo. ¿Cuál es el resultado (${(FIN_LBL[ex.mode] || 'coste final').toLowerCase()})?`;
     return '¿Cuál es el camino final?';
   }
@@ -157,8 +157,8 @@ function mountGuided(el, ex) {
       if (isList) return ok
         ? `${m.fifo ? 'La cola saca el que entró primero (el de la izquierda)' : 'La pila saca el último que entró (el de la derecha)'}${st.skipped.length ? `; antes se tiran ${st.skipped.join(', ')} porque ya estaban en el árbol` : ''}.${st.pushed.length ? ` Ahora se meten sus vecinos que no están en el árbol: ${st.pushed.join(', ')}.` : ''}`
         : `${m.fifo ? 'En la cola sale el de la IZQUIERDA (el que lleva más tiempo dentro).' : 'En la pila sale el de la DERECHA (el último que metiste).'} Si ya está en el árbol, se tira y se mira el siguiente.`;
-      if (ok) return `Es el de valor <b>${pick}</b> en Q${st.tie.length ? ' (hay empate: gana el primero en orden alfabético)' : ''}. Pasa a T: ya es definitivo${st.e.from ? `, y viene de ${st.e.from}` : ''}.`;
-      return st.tie.includes(choice) ? 'Hay empate de valor: por convenio sale el primero en orden alfabético.' : `No: hay que sacar el de valor <b>${pick}</b>${m.heur ? ' de f' : ''}.`;
+      if (ok) return `Es el de valor <b>${pick}</b> en Q${st.tie.length ? ` (hay empate: gana ${ex.tieDesc ? 'la letra mayor' : 'el primero en orden alfabético'})` : ''}. Pasa a T: ya es definitivo${st.e.from ? `, y viene de ${st.e.from}` : ''}.`;
+      return st.tie.includes(choice) ? `Hay empate de valor: por convenio sale ${ex.tieDesc ? 'la letra mayor' : 'el primero en orden alfabético'}.` : `No: hay que sacar el de valor <b>${pick}</b>${m.heur ? ' de f' : ''}.`;
     }
     if (q.t === 'push') {
       const it = q.it;

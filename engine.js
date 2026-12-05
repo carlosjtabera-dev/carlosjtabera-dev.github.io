@@ -29,8 +29,8 @@ const ekey = (a, b) => a < b ? a + '|' + b : b + '|' + a;
 function nbrs(G, n, opt = {}) {
   const out = [];
   for (const [a, b, w] of G.edges) {
-    if (a === n) out.push({ n: b, w });
-    else if (b === n && !G.directed) out.push({ n: a, w });
+    if (a === n) out.push({ n: b, w: G.enter ? G.enter[b] : w });
+    else if (b === n && !G.directed) out.push({ n: a, w: G.enter ? G.enter[a] : w });
   }
   return out.filter(x => !(opt.blocked || []).includes(x.n)).sort((x, y) => (x.n < y.n ? -1 : 1) * (opt.desc ? -1 : 1));
 }
@@ -38,18 +38,24 @@ function nbrs(G, n, opt = {}) {
 function graphSVG(G, o = {}) {
   const st = o.state || {}, badge = o.badge || {}, tree = o.tree || new Set();
   let s = `<svg viewBox="0 0 ${G.w || 520} ${G.hgt || 300}" class="gsvg" role="img">`;
-  if (G.directed) s += `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  if (G.directed && !G.twoWay) s += `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  const seen = new Set();
   for (const [a, b, w] of G.edges) {
     const [x1, y1] = G.nodes[a];
     let [x2, y2] = G.nodes[b];
+    if (G.twoWay) {
+      if (seen.has(ekey(a, b))) continue; seen.add(ekey(a, b));
+      s += `<line class="e ${o.route && o.route.has(ekey(a, b)) ? 'route' : tree.has(ekey(a, b)) ? 'tree' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+      continue;
+    }
     if (G.directed) { const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); x2 -= dx / L * 21; y2 -= dy / L * 21; }
     s += `<line class="e ${o.route && o.route.has(ekey(a, b)) ? 'route' : tree.has(ekey(a, b)) ? 'tree' : ''}"x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"${G.directed ? ' marker-end="url(#arr)"' : ''}/>`;
   }
   for (const [a, b, w] of G.edges) {
     if (w == null) continue;
     const [x1, y1] = G.nodes[a], [x2, y2] = G.nodes[b];
-    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, t = String(w), wd = 10 + t.length * 7.5;
-    s += `<g class="wl"><rect x="${mx - wd / 2}" y="${my - 10}" width="${wd}" height="20" rx="5"/><text x="${mx}" y="${my + 5}">${t}</text></g>`;
+    const k = G.twoWay ? (G.lblAt || 0.3) : 0.5, mx = x1 + (x2 - x1) * k, my = y1 + (y2 - y1) * k, t = String(w), wd = 10 + t.length * 7.5;
+    s += `<g class="wl${G.twoWay ? ' tw2' : ''}"><rect x="${mx - wd / 2}" y="${my - 10}" width="${wd}" height="20" rx="5"/><text x="${mx}" y="${my + 5}">${t}</text></g>`;
   }
   for (const n in G.nodes) {
     const [x, y] = G.nodes[n], k = st[n] || '';
@@ -58,7 +64,8 @@ function graphSVG(G, o = {}) {
       const t = String(badge[n]), wd = 12 + t.length * 7.2;
       s += `<g class="badge ${k}"><rect x="${x - wd / 2}" y="${y - 44}" width="${wd}" height="19" rx="9"/><text x="${x}" y="${y - 30}">${esc(t)}</text></g>`;
     }
-    if (o.showH && G.h) s += `<text class="hv" x="${x}" y="${y + 35}">h=${G.h[n]}</text>`;
+    if (G.enter) s += `<text class="hv" x="${x}" y="${y + 35}">c=${G.enter[n]}${o.showH && G.h ? ` · h=${G.h[n]}` : ''}</text>`;
+    else if (o.showH && G.h) s += `<text class="hv" x="${x}" y="${y + 35}">h=${G.h[n]}</text>`;
     if (G.toll && G.toll[n]) s += `<text class="hv toll" x="${x}" y="${y + 35}">peaje ${G.toll[n]}</text>`;
     if (G.blocked && G.blocked.includes(n)) s += `<g class="blk"><line x1="${x - 21}" y1="${y - 21}" x2="${x + 21}" y2="${y + 21}"/><line x1="${x + 21}" y1="${y - 21}" x2="${x - 21}" y2="${y + 21}"/></g>`;
     s += `</g>`;
@@ -85,7 +92,7 @@ function simPQ(G, m, start, end, opt = {}) {
   const steps = [], T = [], inT = new Set(), H = n => G.h ? G.h[n] : 0;
   let Q = [], id = 0;
   const better = (a, b) => m.better === 'less' ? a < b : a > b;
-  const cmp = (a, b) => a.val !== b.val ? (better(a.val, b.val) ? -1 : 1) : a.node !== b.node ? (a.node < b.node ? -1 : 1) : a.id - b.id;
+  const cmp = (a, b) => a.val !== b.val ? (better(a.val, b.val) ? -1 : 1) : a.node !== b.node ? (a.node < b.node ? -1 : 1) * (opt.tieDesc ? -1 : 1) : a.id - b.id;
   const snap = () => ({ T: T.map(x => ({ ...x })), Q: Q.map(e => ({ ...e })) });
   starts.forEach(s0 => Q.push({ node: s0, val: m.heur ? m.f(0, H(s0)) : m.start, g: 0, from: null, id: id++ }));
   while (Q.length) {
@@ -281,7 +288,7 @@ function mountGraphEx(el, ex) {
     fails++;
     let why;
     if (isList) why = `No. ${m.fifo ? 'La cola saca el que lleva MÁS tiempo dentro (el de la izquierda).' : 'La pila saca el ÚLTIMO que entró (el de la derecha).'} Los tachados ya están en el árbol: se descartan.`;
-    else if (st.tie.includes(n)) why = `Empate de valor: por convenio se coge en orden alfabético.`;
+    else if (st.tie.includes(n)) why = `Empate de valor: por convenio se coge en ${ex.tieDesc ? 'orden alfabético <b>inverso</b> (la letra mayor)' : 'orden alfabético'}.`;
     else why = `No. Busca en Q el valor <b>${pick}</b> (los tachados no cuentan: hay otra entrada mejor del mismo nodo).`;
     render(`<div class="fb bad">✗ ${why}</div>`); shake($('.qbox', el));
   }
@@ -334,7 +341,7 @@ function mountGraphEx(el, ex) {
     }
     if (st.type === 'pop') {
       if (isList) t = m.fifo ? 'Cola (FIFO): sale el de la izquierda, el que lleva más tiempo. Si ya está en el árbol, se tira y miras el siguiente.' : 'Pila (LIFO): sale el de la derecha, el último que metiste. Si ya está en el árbol, se tira y miras el siguiente.';
-      else t = `Mira las entradas amarillas de Q (las tachadas no cuentan). Saca la de valor <b>${pick}</b>${m.heur ? ' de f' : ''}. Empate → orden alfabético.`;
+      else t = `Mira las entradas amarillas de Q (las tachadas no cuentan). Saca la de valor <b>${pick}</b>${m.heur ? ' de f' : ''}. Empate → ${ex.tieDesc ? 'la letra MAYOR' : 'orden alfabético'}.`;
     } else if (st.type === 'push') {
       t = st.items.map(it => `${it.n}: ${ex.mode === 'astar' || ex.mode === 'wastar' ? `g = ${it.cg}+${it.w} = ${it.g}; f = ${it.g} + ${ex.mode === 'wastar' ? '2·' : ''}${it.h} = ?` : ex.mode === 'greedy' ? `f = h(${it.n}) = ?` : m.fx(it.c, it.w, it.n, G) + ' = ?'}`).join('<br>');
     } else return;
