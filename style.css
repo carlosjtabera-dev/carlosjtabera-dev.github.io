@@ -369,3 +369,5 @@ table.enun tr.extra th,table.enun tr.extra td{background:#fff4dc;font-weight:700
 details.metodo{margin-top:8px}
 details.metodo summary{cursor:pointer;font-weight:700}
 input.fin.path{flex:1;min-width:160px}
+.parte{border-top:1px dashed var(--bd);margin-top:14px;padding-top:10px}
+.parte>h4{margin:0 0 8px;font-size:16px}

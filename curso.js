@@ -209,12 +209,32 @@ LESSONS.push({
 /* Los ejercicios de clase también dentro de la lección de su tema */
 (() => {
   const clase = LESSONS.find(l => l.id === 'curso3').ex, L = id => LESSONS.find(l => l.id === id);
+  const merge = (lesson, ids, base) => {
+    const ex = L(lesson).ex, k = ex.findIndex(e => e.id === ids[0]);
+    const parts = ids.map((id, j) => ({ ...ex.find(x => x.id === id), ...(base.parts[j] || {}) }));
+    ex.splice(k, ids.length, { ...base, kind: 'multi', parts });
+  };
+  merge('curso3', ['c-exam1', 'c-exam2', 'c-exam3'], {
+    id: 'c-exam', title: 'Ejercicio 2 · Camino al examen',
+    intro: '<p><b>Camino al examen.</b> Estás en <b>A</b> y tienes que llegar al examen en <b>Z</b>, pero antes tienes que pasar por <b>al menos un baño</b> (B1 o B2). Las aristas son minutos.</p><p><b>Preguntas:</b> ¿cuál es el camino más corto que cumple la condición? Demuestra que es el más corto.</p><p class="mut">Se resuelve en tres apartados: a) distancias de A a los baños, b) de los baños a Z, c) juntar los trozos.</p>',
+    parts: [
+      { title: 'a) De A a los baños', intro: 'Calcula con Dijkstra el camino más corto de <b>A</b> a <b>B2</b>. De paso verás que <b>B1</b> sale antes de Q con 5: d(A, B1) = 5.' },
+      { title: 'b) De los baños a Z', intro: 'Calcula con Dijkstra el camino más corto de <b>B1</b> a <b>Z</b>. (De B2 a Z hay arista directa de 12, y es lo mínimo: míralo en el mapa.)' },
+      { title: 'c) Junta los trozos' }
+    ]
+  });
+  merge('curso4', ['c-bar', 'c-bar-q'], {
+    id: 'c-bar', title: 'Ejercicio 2 · El bar: ¿abrimos?',
+    intro: '<p><b>4.e02 El bar.</b> Piensas abrir un bar. Abrir cuesta 100 € y poner terraza 20 € más. Pasan 200 personas y cada cliente deja 1 €. Hace sol con P(S) = 0.7. La competencia abre con P(B|S) = 0.7 y P(B|¬S) = 0.3. Un cliente entra con P(C|S,¬B,T) = 0.9 y P(C|S,¬B,¬T) = P(C|¬S,¬B) = 0.7; si abre la competencia, la probabilidad de entrar se reduce a la mitad.</p><p class="mut">Se resuelve en dos apartados: a) el árbol de decisión con MEU, b) las preguntas sobre el resultado.</p>',
+    parts: [{ title: 'a) El árbol de decisión' }, { title: 'b) Las otras preguntas', intro: '<p>Con los mismos datos del enunciado, responde:</p>' }]
+  });
+  ['curso3', 'curso4'].forEach(id => L(id).ex.forEach((e, k) => { e.title = e.title.replace(/^Ejercicio \d+/, 'Ejercicio ' + (k + 1)); }));
   const put = (lesson, ids) => {
     const ex = L(lesson).ex, k = ex.findIndex(e => e.kind === 'qa' && /^Comprueba/.test(e.title));
     const items = ids.map(id => { const e = clase.find(x => x.id === id); return { ...e, id: lesson.slice(0, 4) + '-' + id, title: '📚 De clase · ' + e.title.replace(/^Ejercicio \d+ · /, '') }; });
     ex.splice(k < 0 ? ex.length : k, 0, ...items);
   };
-  put('dijkstra', ['c-exam1', 'c-exam2', 'c-exam3', 'c-jarras', 'c-linterna', 'c-neg']);
+  put('dijkstra', ['c-exam', 'c-jarras', 'c-linterna', 'c-neg']);
   put('practica-variantes', ['c-sp']);
   put('heuristicas', ['c-adm', 'c-aristaX']);
 })();

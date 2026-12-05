@@ -27,6 +27,7 @@ function treeTxt(s, d = 0) {
   return `${name}(` + s[1].map((k, i) => `${s[2] ? (s[0] === 'chance' ? 'p=' : '') + s[2][i] + ': ' : ''}${treeTxt(k, d + 1)}`).join(', ') + ')';
 }
 function exText(ex) {
+  if (ex.kind === 'multi') return `EJERCICIO: ${plain(ex.title)}\nENUNCIADO: ${plain(ex.intro)}\n` + ex.parts.map(p => exText({ ...p, title: p.title })).join('\n');
   let t = `EJERCICIO: ${plain(ex.title)}\nENUNCIADO: ${plain(ex.intro)}\n`;
   if (ex.kind === 'graph') {
     const G = GRAPHS[ex.graph], m = MODES[ex.mode];

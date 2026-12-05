@@ -58,6 +58,11 @@ ${has('chance') ? '<li>● <b>AZAR</b>: media ponderada = Σ probabilidad · val
 }
 
 function mountSol(el, ex) {
+  if (ex.kind === 'multi') {
+    el.innerHTML = ex.parts.map(x => `<div class="parte"><h4>${x.title}</h4><div class="ps2"></div></div>`).join('');
+    ex.parts.forEach((x, j) => mountSol($$('.ps2', el)[j], { ...x, id: ex.id + '-' + j }));
+    return;
+  }
   el.innerHTML = `<p class="mut">Solución completa. Usa ◀ / ▶ para repasar cada paso y comparar con lo que has hecho.</p><div class="solb"></div>`;
   const b = $('.solb', el);
   if (ex.kind === 'graph' || ex.kind === 'tree' || ex.kind === 'ab') {

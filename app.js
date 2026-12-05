@@ -112,7 +112,20 @@ function mountAny(el, ex) {
   else if (ex.kind === 'tree') mountTreeEx(el, ex);
   else if (ex.kind === 'ab') mountABEx(el, ex);
   else if (ex.kind === 'html') el.innerHTML = `<div class="learn">${ex.html}</div>`;
+  else if (ex.kind === 'multi') mountMulti(el, ex);
   else mountQA(el, ex);
+}
+const partId = (ex, j) => ex.id + '#' + j;
+function mountMulti(el, ex) {
+  el.innerHTML = (ex.intro || '') + ex.parts.map((p, j) => `<div class="parte"><h4>${p.title}</h4><div class="pb"></div></div>`).join('');
+  ex.parts.forEach((p, j) => {
+    const sub = { ...p, id: partId(ex, j), intro: p.intro ? fig(p.intro) : '' };
+    if (ex.watch) sub.watch = true;
+    mountAny($$('.pb', el)[j], sub);
+  });
+  if (ex.watch) return;
+  const check = () => { if (!el.isConnected) { window.removeEventListener('progreso', check); return; } if (!DONE[ex.id] && ex.parts.every((p, j) => DONE[partId(ex, j)])) markDone(ex.id); };
+  window.addEventListener('progreso', check);
 }
 const fig = s => s.replace(/__G(\w+)__/g, (_, g) => `<div style="max-width:520px">${graphSVG(GRAPHS[g], { showH: true })}</div>`);
 
@@ -160,7 +173,11 @@ function lesson(id, part) {
     sec.querySelectorAll('[data-h]').forEach(x => x.classList.remove('on'));
     if (was === b.dataset.h) { p.dataset.k = ''; p.innerHTML = ''; return; }
     b.classList.add('on'); p.dataset.k = b.dataset.h; p.className = 'hpanel ' + b.dataset.h;
-    if (b.dataset.h === 'guia' && ex.kind === 'graph') { p.innerHTML = `<div class="guided"></div><details class="metodo"><summary>📋 Resumen del método</summary><div class="learn">${guiaHTML(ex, l)}</div></details>`; mountGuided($('.guided', p), ex); }
+    if (b.dataset.h === 'guia' && ex.kind === 'multi') {
+      p.innerHTML = ex.parts.map(x => `<div class="parte"><h4>${x.title}</h4><div class="pg"></div></div>`).join('');
+      ex.parts.forEach((x, j) => { const d = $$('.pg', p)[j]; if (x.kind === 'graph') { d.innerHTML = '<div class="guided"></div>'; mountGuided($('.guided', d), x); } else d.innerHTML = `<div class="learn">${guiaHTML(x, l)}</div>`; });
+    }
+    else if (b.dataset.h === 'guia' && ex.kind === 'graph') { p.innerHTML = `<div class="guided"></div><details class="metodo"><summary>📋 Resumen del método</summary><div class="learn">${guiaHTML(ex, l)}</div></details>`; mountGuided($('.guided', p), ex); }
     else if (b.dataset.h === 'guia') p.innerHTML = `<div class="learn">${guiaHTML(ex, l)}</div>`;
     else mountSol(p, ex);
   }));
