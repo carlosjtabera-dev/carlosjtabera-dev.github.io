@@ -360,3 +360,12 @@ details.lxl code{white-space:pre-wrap;word-break:break-word;font-size:12.5px}
 @media(max-width:640px){details.lxl td{display:block;width:auto!important;border:0;padding:2px 0}details.lxl tr{display:block;border-top:1px solid var(--bd);padding:6px 0}}
 table.enun td,table.enun th{text-align:center;min-width:34px}
 table.enun tr.extra th,table.enun tr.extra td{background:#fff4dc;font-weight:700}
+.guided{margin-bottom:12px}
+.guided .gtit{margin:0 0 10px}
+.guided .gops{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.guided .gop{font-weight:700;min-width:54px}
+.guided .gnav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.guided .tabs .lbl{margin-top:8px}
+details.metodo{margin-top:8px}
+details.metodo summary{cursor:pointer;font-weight:700}
+input.fin.path{flex:1;min-width:160px}

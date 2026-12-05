@@ -160,7 +160,8 @@ function lesson(id, part) {
     sec.querySelectorAll('[data-h]').forEach(x => x.classList.remove('on'));
     if (was === b.dataset.h) { p.dataset.k = ''; p.innerHTML = ''; return; }
     b.classList.add('on'); p.dataset.k = b.dataset.h; p.className = 'hpanel ' + b.dataset.h;
-    if (b.dataset.h === 'guia') p.innerHTML = `<div class="learn">${guiaHTML(ex, l)}</div>`;
+    if (b.dataset.h === 'guia' && ex.kind === 'graph') { p.innerHTML = `<div class="guided"></div><details class="metodo"><summary>📋 Resumen del método</summary><div class="learn">${guiaHTML(ex, l)}</div></details>`; mountGuided($('.guided', p), ex); }
+    else if (b.dataset.h === 'guia') p.innerHTML = `<div class="learn">${guiaHTML(ex, l)}</div>`;
     else mountSol(p, ex);
   }));
   $('.jump').addEventListener('click', ev => { const id = ev.target.closest('[data-go]')?.dataset.go; if (id) $(`.ex[data-id="${id}"]`).scrollIntoView({ behavior: 'smooth' }); });

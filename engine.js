@@ -145,11 +145,12 @@ function pathTo(T, end) {
   return p;
 }
 
+const FIN_LBL = { max: 'Valor final (tramo más largo)', min: 'Valor final (tramo más débil)', prod: 'Probabilidad final', hops: 'Número de tramos', astar: 'Coste final (g)', wastar: 'Coste final (g)', greedy: 'Coste final (g)' };
 /* ===== ejercicio de grafo paso a paso ===== */
 function mountGraphEx(el, ex) {
   const G = ex.blocked ? { ...GRAPHS[ex.graph], blocked: ex.blocked } : GRAPHS[ex.graph], m = MODES[ex.mode], isList = m.kind === 'list';
   const steps = isList ? simList(G, m, ex.start, ex.end, ex) : simPQ(G, m, ex.start, ex.end, ex);
-  let i = 0, log = [], fails = 0;
+  let i = 0, log = [], fails = 0, finalOK = isList;
   const qname = isList ? (m.fifo ? 'la cola' : 'la pila') : 'Q';
   const pick = m.better === 'greater' ? 'mayor' : 'menor';
 
@@ -219,7 +220,7 @@ function mountGraphEx(el, ex) {
     const p = pathTo(st.snap.T, st.e.node);
     return (isList
       ? `<p>Orden en que entran al árbol: <b>${st.snap.T.map(x => x.node).join(', ')}</b>.<br>Camino (en azul, siguiendo de dónde vino cada uno): <b>${p.join(' → ')}</b>.</p>`
-      : `<p><b>${ex.end}</b> sale de Q con <b>${fmt(m.heur ? st.e.g : st.e.val)}</b>${m.heur ? ' (coste real g)' : ''}.<br>Ruta (en azul): <b>${p.join(' → ')}</b>.</p>`) + (ex.outro ? `<p>${ex.outro}</p>` : '');
+      : `<p><b>${st.e.node}</b> sale de Q con <b>${fmt(m.heur ? st.e.g : st.e.val)}</b>${m.heur ? ' (coste real g)' : ''}.<br>Ruta (en azul): <b>${p.join(' → ')}</b>.</p>`) + (ex.outro ? `<p>${ex.outro}</p>` : '');
   };
   const routeOf = st => st.type === 'done' ? routeSet(pathTo(st.snap.T, st.e.node)) : null;
 
@@ -245,7 +246,7 @@ function mountGraphEx(el, ex) {
     const st = steps[i];
     const cur = st.type === 'push' ? st.node : null;
     const gs = graphState(st.snap, cur);
-    $('.gw', el).innerHTML = graphSVG(G, { ...gs, route: routeOf(st), clickable: st.type === 'pop', showH: m.heur });
+    $('.gw', el).innerHTML = graphSVG(G, { ...gs, route: finalOK ? routeOf(st) : null, clickable: st.type === 'pop', showH: m.heur });
     $('.tabs', el).innerHTML = tables(st.snap);
     const q = $('.qbox', el); q.classList.toggle('done', st.type === 'done');
     if (st.type === 'pop') {
@@ -259,6 +260,14 @@ function mountGraphEx(el, ex) {
         ${st.items.map((it, k) => `<div class="pushrow"><b>${it.n}</b><span class="mut">arista ${it.w}${m.heur ? `, h(${it.n})=${it.h}` : ''}</span> → <input class="num" data-k="${k}" inputmode="decimal" aria-label="valor de ${it.n}"></div>`).join('')}
         <button class="pri" data-a="check">Comprobar</button>${msg}`;
       const f = $('input', q); if (f && !msg) f.focus({ preventScroll: true });
+    } else if (!finalOK) {
+      q.classList.remove('done');
+      q.innerHTML = `<p class="qq">Último paso: <b>${st.e.node}</b> ha salido de Q. Escribe el resultado.</p>
+        <div class="pushrow"><b>${FIN_LBL[ex.mode] || 'Coste final'}</b><input class="num fin" data-f="cost" inputmode="decimal" aria-label="coste final"></div>
+        <div class="pushrow"><b>Camino final</b><input class="fin path" data-f="path" placeholder="${[].concat(ex.start)[0]} → … → ${st.e.node}" aria-label="camino final" autocomplete="off"></div>
+        <p class="mut">Escribe los nodos en orden, separados por espacios, comas o flechas (por ejemplo <code>${[].concat(ex.start)[0]} A B ${st.e.node}</code>).</p>
+        <button class="pri" data-a="final">Comprobar</button>${msg}`;
+      if (!msg) $('input', q)?.focus({ preventScroll: true });
     } else {
       markDone(ex.id);
       q.innerHTML = `<p class="qq">🎉 ¡Terminado!</p>${finalText(st)}`;
@@ -288,8 +297,41 @@ function mountGraphEx(el, ex) {
     if (ok) { log.push(pushText(st)); i++; fails = 0; render(`<div class="fb ok">✓ Correcto. ${pushText(st)}</div>`); }
     else { fails++; const fb = document.createElement('div'); fb.className = 'fb bad'; fb.innerHTML = `✗ Revisa los rojos. ${fails > 1 ? 'Pulsa 💡 Pista si te atascas.' : ''}`; $('.qbox .fb', el)?.remove(); $('.qbox', el).appendChild(fb); shake($('.qbox', el)); }
   }
+  function finalCheck(reveal) {
+    const st = steps[i], val = m.heur ? st.e.g : st.e.val, best = pathTo(st.snap.T, st.e.node);
+    const ci = $('[data-f=cost]', el), pi = $('[data-f=path]', el);
+    if (reveal) { ci.value = fmt(val); pi.value = best.join(' → '); }
+    const tol = ex.mode === 'prod' ? 0.0011 : 1e-6;
+    const okC = near(parseNum(ci.value), val, tol);
+    const byU = {}; Object.keys(G.nodes).forEach(n => byU[n.toUpperCase()] = n);
+    const path = pi.value.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean).map(t => byU[t]);
+    let okP = path.length > 1 && path.every(Boolean) && [].concat(ex.start).includes(path[0]) && path[path.length - 1] === st.e.node && new Set(path).size === path.length;
+    if (okP) {
+      let c = m.heur ? 0 : m.start, g = 0;
+      for (let k = 0; k + 1 < path.length && okP; k++) {
+        const nb = nbrs(G, path[k], ex).find(x => x.n === path[k + 1]);
+        if (!nb) { okP = false; break; }
+        g += nb.w; if (!m.heur) c = m.comb(c, nb.w, path[k + 1], G);
+      }
+      if (okP) okP = ex.mode === 'astar' ? near(g, val) : m.heur ? path.join() === best.join() : near(c, val, tol);
+    }
+    ci.classList.toggle('good', okC); ci.classList.toggle('bad', !okC);
+    pi.classList.toggle('good', okP); pi.classList.toggle('bad', !okP);
+    if (okC && okP) { finalOK = true; fails = 0; render(`<div class="fb ok">✓ Correcto: ${best.join(' → ')} con ${fmt(val)}.</div>`); return; }
+    fails++;
+    const why = [];
+    if (!okC) why.push(`El ${(FIN_LBL[ex.mode] || 'coste final').toLowerCase()} es el valor con el que <b>${st.e.node}</b> ha salido de Q${m.heur ? ' (el <b>g</b>, no el f)' : ''}: míralo en T.`);
+    if (!okP) why.push(`Para el camino, mira en T de dónde viene <b>${st.e.node}</b> («←»), luego de dónde viene ese, y así hasta el inicio. Después dale la vuelta.`);
+    $('.qbox .fb', el)?.remove();
+    const fb = document.createElement('div'); fb.className = 'fb bad'; fb.innerHTML = '✗ ' + why.join('<br>'); $('.qbox', el).appendChild(fb); shake($('.qbox', el));
+  }
   function hint() {
     const st = steps[i]; let t;
+    if (st.type === 'done' && !finalOK) {
+      t = `Coste: el número que tiene <b>${st.e.node}</b> en T${m.heur ? ' (su g)' : ''}. Camino: empieza en ${st.e.node}, mira «← de dónde viene» en T y ve hacia atrás hasta ${[].concat(ex.start).join(' o ')}.`;
+      $('.qbox .fb', el)?.remove();
+      const fb = document.createElement('div'); fb.className = 'fb hint'; fb.innerHTML = '💡 ' + t; $('.qbox', el).appendChild(fb); return;
+    }
     if (st.type === 'pop') {
       if (isList) t = m.fifo ? 'Cola (FIFO): sale el de la izquierda, el que lleva más tiempo. Si ya está en el árbol, se tira y miras el siguiente.' : 'Pila (LIFO): sale el de la derecha, el último que metiste. Si ya está en el árbol, se tira y miras el siguiente.';
       else t = `Mira las entradas amarillas de Q (las tachadas no cuentan). Saca la de valor <b>${pick}</b>${m.heur ? ' de f' : ''}. Empate → orden alfabético.`;
@@ -305,11 +347,12 @@ function mountGraphEx(el, ex) {
     if (n && st.type === 'pop') return answerPop(n);
     if (a === 'check') return checkPush(false);
     if (a === 'hint') return hint();
-    if (a === 'show') { if (st.type === 'pop') answerPop(st.ans); else if (st.type === 'push') checkPush(true); return; }
+    if (a === 'final') return finalCheck(false);
+    if (a === 'show') { if (st.type === 'pop') answerPop(st.ans); else if (st.type === 'push') checkPush(true); else if (!finalOK) finalCheck(true); return; }
     if (a === 'all') { while (steps[i].type !== 'done') { const s = steps[i]; log.push(s.type === 'pop' ? popText(s) : pushText(s)); i++; } render(); return; }
-    if (a === 'reset') { i = 0; log = []; fails = 0; render(); }
+    if (a === 'reset') { i = 0; log = []; fails = 0; finalOK = isList; render(); }
   });
-  el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input.num')) checkPush(false); });
+  el.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.matches('input.fin')) finalCheck(false); else if (e.target.matches('input.num')) checkPush(false); });
   render();
 }
 
