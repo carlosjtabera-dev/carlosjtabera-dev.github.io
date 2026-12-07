@@ -82,6 +82,11 @@ function progresoPage() {
     <div class="card"><b>${best == null ? '—' : fmt(best)}</b><span>mejor nota</span></div>
     <div class="card"><b>${st} ${st >= 2 ? '🔥' : ''}</b><span>día${st === 1 ? '' : 's'} seguido${st === 1 ? '' : 's'} practicando</span></div>
   </div>
+  <div class="card pbak"><h3>💾 Copia de seguridad del progreso</h3>
+    <p class="mut">Tu progreso se guarda <b>en este navegador</b> (y en este perfil de Chrome). Si abres la web en otro navegador, otro perfil u otro ordenador, empieza de cero. Para llevártelo: pulsa <b>Copiar mi código</b> aquí, y allí pega el código y pulsa <b>Cargar código</b>. No se pierde nada de lo que ya tengas: se juntan los dos.</p>
+    <p><button class="pri" onclick="progCopy(this)">📋 Copiar mi código</button></p>
+    <textarea id="progcode" rows="3" style="width:100%;font:12px monospace" placeholder="Pega aquí un código de progreso…"></textarea>
+    <p><button onclick="progLoad()">📥 Cargar código</button> <span id="progmsg" class="mut"></span></p></div>
   <h2>Notas de tus exámenes</h2>
   ${h.length ? `<div class="card pch"><div class="tw">${gradeChart(h.slice(-20))}</div><div class="ptip" hidden></div>
     <details><summary>Ver como tabla</summary><div class="tw"><table class="t"><tr><th>#</th><th>Fecha</th><th>Temario</th><th>Preguntas</th><th>Tiempo</th><th>Nota</th></tr>
@@ -103,3 +108,25 @@ function progresoPage() {
     ch.addEventListener('mouseout', e => { if (e.target.closest('.hit')) tip.hidden = true; });
   }
 }
+
+/* copia de seguridad: código con los ejercicios hechos y los exámenes */
+function progCode() { return btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, d: DONE, e: EXST.get() })))); }
+function progCopy(btn) {
+  const c = progCode(), ta = $('#progcode'); ta.value = c; ta.select();
+  (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(() => { btn.textContent = '✓ Copiado'; }, () => { document.execCommand('copy'); btn.textContent = '✓ Copiado'; });
+}
+function progLoad() {
+  const m = $('#progmsg');
+  try {
+    const o = JSON.parse(decodeURIComponent(escape(atob($('#progcode').value.trim()))));
+    if (!o || typeof o.d !== 'object') throw 0;
+    let n = 0; for (const k in o.d) if (!DONE[k]) { DONE[k] = o.d[k]; n++; }
+    store.set(DONE);
+    const h = EXST.get(), ts = new Set(h.map(x => x.t)), add = (o.e || []).filter(x => !ts.has(x.t));
+    if (add.length) EXST.set([...h, ...add].sort((a, b) => a.t - b.t));
+    m.textContent = `✓ Cargado: ${n} ejercicios y ${add.length} exámenes nuevos.`;
+    setTimeout(route, 1200);
+  } catch (e) { m.textContent = '✗ Ese código no es válido. Cópialo entero.'; }
+}
+/* pide al navegador que no borre los datos de la web */
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
