@@ -115,7 +115,7 @@ function rxWrap(el, que = 'el árbol') {
   $('.rxb', el).onclick = () => el.classList.add('show');
 }
 function mountAny(el, ex) {
-  if (ex.kind === 'graph') { mountGraphEx(el, ex); if (ex.papel) rxWrap(el, 'el grafo'); }
+  if (ex.kind === 'graph') { mountGraphEx(el, ex); if (ex.papel && !ex.watch) { rxWrap(el, 'el grafo'); el.classList.add('pp'); } }
   else if (ex.kind === 'tree') { mountTreeEx(el, ex); rxWrap(el); }
   else if (ex.kind === 'ab') { mountABEx(el, ex); rxWrap(el); }
   else if (ex.kind === 'html') el.innerHTML = `<div class="learn">${ex.html}</div>`;

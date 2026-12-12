@@ -150,11 +150,9 @@
       intro: enun('La arista X', `<p>Mismo grafo y mismas heurísticas que el ejercicio 4, pero ahora <b>añadimos la arista A–C de peso X</b>, donde X puede ser cualquier número real no negativo. Responde cada caso por separado.</p>__GgAdX__`,
         ['¿Para qué valores de X es H1 admisible?', '¿Para cuáles es H1 consistente?', '¿Para cuáles es H2 admisible?', '¿Para cuáles es H2 consistente?'], 'la-arista-x') }),
 
-    { id: 'p3-6', kind: 'multi', title: 'Ejercicio 6 · Asalto a la cafetería',
+    { id: 'p3-6', kind: 'multi', papel: true, title: 'Ejercicio 6 · Asalto a la cafetería',
       intro: enun('Asalto a la cafetería', `<p>Está a punto de empezar el examen y quieres bajar a la cafetería a por provisiones. El conserje cierra la puerta del aula en <b>3 minutos</b> (180 s). Estás en el aula (primera planta) y tienes el plano de la facultad:</p>${cafFig()}
-<p>Andas <b>1 casilla por segundo</b>. <b>Bajar</b> una escalera cuesta <b>10 s</b> y <b>subirla 20 s</b>. Por las zonas rojas hay mucha gente y vas a <b>la mitad de velocidad</b> (2 s por casilla), también en la escalera roja (Y).</p>
-<p>Para no tener que contar casillas en cada paso, el plano se resume en este grafo (los tiempos de cada tramo ya están sumados). X1 / Y1 = escalera en la primera planta, X0 / Y0 = la misma escalera en la planta baja.</p>__GgCaf__
-<p class="mut">Cada línea tiene dos números: el más cercano a un nodo es lo que se tarda <b>saliendo de ese nodo</b>. Por ejemplo, X1 → X0 (bajar) = 10 y X0 → X1 (subir) = 20.</p>`,
+<p>Andas <b>1 casilla por segundo</b>. <b>Bajar</b> una escalera cuesta <b>10 s</b> y <b>subirla 20 s</b>. Por las zonas rojas hay mucha gente y vas a <b>la mitad de velocidad</b> (2 s por casilla), también en la escalera roja (Y).</p>`,
         ['¿Puedes ir a la cafetería y volver antes de que cierren la puerta?', 'Demuestra que no hay otra ruta más rápida que la que has encontrado.'], 'asalto-a-la-cafetería'),
       parts: [
         { kind: 'qa', title: 'a) De dónde salen los tiempos del grafo', steps: [
