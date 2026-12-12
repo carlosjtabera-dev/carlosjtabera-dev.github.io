@@ -109,13 +109,13 @@ function temaPage(n) {
   $('#borrar').onclick = () => { if (confirm('¿Borrar todo el progreso guardado en este navegador?')) { DONE = {}; store.set(DONE); route(); } };
 }
 
-function rxWrap(el) {
+function rxWrap(el, que = 'el árbol') {
   el.classList.add('tx'); el.classList.remove('show');
-  el.insertAdjacentHTML('beforeend', `<button class="rxb">✍️ Ya lo he dibujado en papel → ver el árbol para comprobar</button>`);
+  el.insertAdjacentHTML('beforeend', `<button class="rxb">✍️ Ya lo he dibujado en papel → ver ${que} para comprobar</button>`);
   $('.rxb', el).onclick = () => el.classList.add('show');
 }
 function mountAny(el, ex) {
-  if (ex.kind === 'graph') mountGraphEx(el, ex);
+  if (ex.kind === 'graph') { mountGraphEx(el, ex); if (ex.papel) rxWrap(el, 'el grafo'); }
   else if (ex.kind === 'tree') { mountTreeEx(el, ex); rxWrap(el); }
   else if (ex.kind === 'ab') { mountABEx(el, ex); rxWrap(el); }
   else if (ex.kind === 'html') el.innerHTML = `<div class="learn">${ex.html}</div>`;
@@ -128,8 +128,10 @@ function mountMulti(el, ex) {
   ex.parts.forEach((p, j) => {
     const sub = { ...p, id: partId(ex, j), intro: p.intro ? fig(p.intro) : '' };
     if (ex.watch) sub.watch = true;
+    if (ex.papel) sub.papel = true;
     mountAny($$('.pb', el)[j], sub);
   });
+  el.addEventListener('click', e => { const b = e.target.closest('.rxgb'); if (b) b.parentElement.classList.add('show'); });
   if (ex.watch) return;
   const check = () => { if (!el.isConnected) { window.removeEventListener('progreso', check); return; } if (!DONE[ex.id] && ex.parts.every((p, j) => DONE[partId(ex, j)])) markDone(ex.id); };
   window.addEventListener('progreso', check);
@@ -170,10 +172,10 @@ function lesson(id, part) {
     return;
   }
   const jump = `<div class="jump"><span class="lbl">Ir al ejercicio:</span>${l.ex.map((e, n) => `<button data-go="${e.id}" class="${DONE[e.id] ? 'hecho' : ''}" title="${esc(e.title.replace(/<[^>]+>/g, ''))}">${n + 1}</button>`).join('')}</div>`;
-  const hasTree = l.ex.some(e => e.kind === 'tree' || e.kind === 'ab' || (e.parts || []).some(p => p.kind === 'tree' || p.kind === 'ab'));
+  const hasTree = l.ex.some(e => e.papel || e.kind === 'tree' || e.kind === 'ab' || (e.parts || []).some(p => p.kind === 'tree' || p.kind === 'ab'));
   const rxOn = localStorage.getItem('ia-realexam') !== '0';
   document.body.classList.toggle('realexam', hasTree && rxOn);
-  const rxbar = hasTree ? `<label class="rxbar"><input type="checkbox" id="rxck" ${rxOn ? 'checked' : ''}> <span><b>📝 Como en el examen:</b> el árbol no te lo dan. Dibújalo tú en papel a partir del enunciado y luego ábrelo para comprobar.</span></label>` : '';
+  const rxbar = hasTree ? `<label class="rxbar"><input type="checkbox" id="rxck" ${rxOn ? 'checked' : ''}> <span><b>📝 Como en el examen:</b> ${l.tema === 4 ? 'el árbol no te lo dan' : 'si el examen solo da un plano o un mapa, el grafo no te lo dan'}. Dibújalo tú en papel a partir del enunciado y luego ábrelo para comprobar.</span></label>` : '';
   $('#app').innerHTML = head + sw + rxbar + jump +
     l.ex.map(e => `<section class="ex ${e.variant ? 'var' : ''}" data-id="${e.id}"><header><h3>${e.title}</h3><span class="ok">${DONE[e.id] ? '✓ hecho' : ''}</span></header>
       <div class="help"><button data-h="guia">🧭 Guía: cómo se hace</button><button data-h="sol">✅ Ver la solución</button><button data-h="ia" class="iab">🤖 Preguntar al asistente</button></div><div class="hpanel"></div><div class="body"></div></section>`).join('') + nav;

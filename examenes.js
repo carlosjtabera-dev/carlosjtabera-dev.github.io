@@ -5,10 +5,14 @@
 <p><b>Preguntas</b></p><ol>${preg.map(p => `<li>${p}</li>`).join('')}</ol></div>`;
   const VF = ['Verdadero', 'Falso'];
   const prop = LESSONS.find(l => l.id === 'propuestos3').ex;
-  const ya = (id, nuevo, cuando) => {
+  /* papel = en el examen no te dan el grafo: hay que montarlo a partir del plano/mapa.
+     En modo examen se esconden el grafo del enunciado y los Dijkstra/A* hasta que lo hayas dibujado. */
+  const tapa = s => s.replace(/(<p>(?:(?!<p[ >])[\s\S])*?<\/p>)?\s*(__G\w+__)\s*(<p class="mut">(?:(?!<p[ >])[\s\S])*?<\/p>)?/,
+    m => `<div class="rxg"><button class="rxgb">✍️ En el examen el grafo no te lo dan: móntalo en papel con el plano y luego ábrelo para comprobar</button><div class="rxgi">${m}</div></div>`);
+  const ya = (id, nuevo, cuando, papel) => {
     const e = prop.find(x => x.id === id);
-    return { ...e, id: nuevo, title: `${cuando.replace(/ \(.*\)$/, '')} · ${e.title.replace(/^Ejercicio \d+ · /, '')}`,
-      intro: `<p class="nb">📌 <b>${cuando}</b>. Esta pregunta es igual que un ejercicio propuesto del tema, así que tienes aquí el mismo ejercicio resuelto.</p>${e.intro}` };
+    return { ...e, id: nuevo, title: `${cuando.replace(/ \(.*\)$/, '')} · ${e.title.replace(/^Ejercicio \d+ · /, '')}`, papel: !!papel,
+      intro: `<p class="nb">📌 <b>${cuando}</b>. Esta pregunta es igual que un ejercicio propuesto del tema, así que tienes aquí el mismo ejercicio resuelto.</p>${papel ? tapa(e.intro) : e.intro}` };
   };
 
   /* ---------- grafos ---------- */
@@ -70,7 +74,7 @@
      TEMA 3
      ===================================================================== */
   const EX3 = [
-    { id: 'e3-terreno', kind: 'multi', title: 'Final MAT 23/24 · Q2 · Terreno con ríos y bosques',
+    { id: 'e3-terreno', kind: 'multi', papel: true, title: 'Final MAT 23/24 · Q2 · Terreno con ríos y bosques',
       intro: ex('Examen final A-MAT 2023/24 · Q2 (3.5 pt)', 'Terreno con ríos y bosques', `<p>Hay que cruzar un terreno dividido en casillas hexagonales de tres tipos: <b>pradera</b> (blanco), <b>bosque</b> 🌲 y <b>río</b> 🌊. Solo te mueves a una casilla vecina, y lo que cuesta (en horas) depende del tipo de casilla <b>de la que sales</b> y <b>a la que entras</b>. A y Z son pradera.</p>${terFig()}${costeTer}
 <p class="mut">Ejemplo: de pradera a pradera, 3 h; de pradera a bosque, 4 h; seguir por el río, 2 h. Las etiquetas pequeñas (B1, P1, R1…) son solo para nombrar las casillas.</p>`,
         ['¿Cuál es el tiempo mínimo para ir de A a Z?', 'Demuestra que no hay ningún camino más corto.', '<b>Extra:</b> encuentra todos los caminos óptimos.']),
@@ -140,10 +144,10 @@
         { type: 'choice', q: 'Complejidad con montículo binario', opts: ['O((V + E) · log V)', 'O(V²) siempre', 'O(V + E)'], ans: 'O((V + E) · log V)', why: 'Cada arista mete como mucho un elemento en el montículo (E inserciones) y cada nodo se saca una vez: cada operación cuesta O(log V). Lo tienes desarrollado en la lección «Demostración y complejidad».' }
       ] },
 
-    ya('p3-11', 'e3-hex', 'Final MAT 25/26 · Q3 (4 pt)'),
-    ya('p3-1', 'e3-tesoro', 'Final MAT 24/25 · Q1 (3.5 pt)'),
+    ya('p3-11', 'e3-hex', 'Final MAT 25/26 · Q3 (4 pt)', true),
+    ya('p3-1', 'e3-tesoro', 'Final MAT 24/25 · Q1 (3.5 pt)', true),
     ya('p3-9', 'e3-grafo', 'Extraordinario MAT 23/24 · Q3 (3 pt)'),
-    ya('p3-6', 'e3-cafe', 'Final ECOMAT 23/24 · Q1 (3 pt)'),
+    ya('p3-6', 'e3-cafe', 'Final ECOMAT 23/24 · Q1 (3 pt)', true),
     ya('p3-7', 'e3-jarras', 'Extraordinario ECOMAT 23/24 · Q3 (4 pt)'),
     ya('p3-3', 'e3-banos', 'Final ECOMAT 24/25 · Q1 (3 pt)'),
     ya('p3-16', 'e3-limites', 'Extraordinario MAT 23/24 · Extra')
