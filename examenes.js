@@ -6,9 +6,8 @@
   const VF = ['Verdadero', 'Falso'];
   const prop = LESSONS.find(l => l.id === 'propuestos3').ex;
   /* papel = en el examen no te dan el grafo: hay que montarlo a partir del plano/mapa.
-     En modo examen se esconden el grafo del enunciado y los Dijkstra/A* hasta que lo hayas dibujado. */
-  const tapa = s => s.replace(/(<p>(?:(?!<p[ >])[\s\S])*?<\/p>)?\s*(__G\w+__)\s*(<p class="mut">(?:(?!<p[ >])[\s\S])*?<\/p>)?/,
-    m => `<div class="rxg"><button class="rxgb">✍️ En el examen el grafo no te lo dan: móntalo en papel con el plano y luego ábrelo para comprobar</button><div class="rxgi">${m}</div></div>`);
+     El enunciado queda solo con lo que pone el examen, y en modo examen los Dijkstra/A* se esconden hasta que lo hayas dibujado. */
+  const tapa = s => s.replace(/(<p>(?:(?!<p[ >])[\s\S])*?<\/p>)?\s*(__G\w+__)\s*(<p class="mut">(?:(?!<p[ >])[\s\S])*?<\/p>)?/, '');
   const ya = (id, nuevo, cuando, papel) => {
     const e = prop.find(x => x.id === id);
     return { ...e, id: nuevo, title: `${cuando.replace(/ \(.*\)$/, '')} · ${e.title.replace(/^Ejercicio \d+ · /, '')}`, papel: !!papel,

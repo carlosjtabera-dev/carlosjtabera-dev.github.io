@@ -130,9 +130,7 @@ function mountMulti(el, ex) {
     if (ex.watch) sub.watch = true;
     if (ex.papel) sub.papel = true;
     mountAny($$('.pb', el)[j], sub);
-  });
-  el.addEventListener('click', e => { const b = e.target.closest('.rxgb'); if (b) b.parentElement.classList.add('show'); });
-  if (ex.watch) return;
+  });  if (ex.watch) return;
   const check = () => { if (!el.isConnected) { window.removeEventListener('progreso', check); return; } if (!DONE[ex.id] && ex.parts.every((p, j) => DONE[partId(ex, j)])) markDone(ex.id); };
   window.addEventListener('progreso', check);
 }
