@@ -64,6 +64,8 @@ function portada() {
     <h1 class="title">Inteligencia<br><span>Artificial</span></h1>
     <p class="hsub">Elige un tema para empezar</p>
     <div class="tcards">${card(3)}${card(4)}</div>
+    <p class="hsub" style="margin-top:26px">🎮 Teoría en modo juego (Temas 1, 2 y 5)</p>
+    <div class="jcards">${[1, 2, 5].map(n => { const T = TEORIA[n], p = jTotal(n); return `<a class="jcard j${n}" href="#/tema${n}"><span class="je">${T.e}</span><span class="tn">Tema ${n}</span><b>${T.t}</b><span class="ts">${T.niveles.length} niveles + jefe final</span><span class="tp">⭐ ${p.s}/${p.max}</span></a>`; }).join('')}</div>
     <a class="xcover" href="#/examen">📝 <b>Modo examen</b><span>Ejercicios nuevos cada vez, sin decirte qué algoritmo es</span></a>
     <a class="xcover pcover" href="#/progreso">📈 <b>Mi progreso</b><span>Mira cómo vas mejorando</span></a>
     <p class="firma">Una web de <b>${AUTOR}</b></p>
@@ -107,10 +109,15 @@ function temaPage(n) {
   $('#borrar').onclick = () => { if (confirm('¿Borrar todo el progreso guardado en este navegador?')) { DONE = {}; store.set(DONE); route(); } };
 }
 
+function rxWrap(el) {
+  el.classList.add('tx'); el.classList.remove('show');
+  el.insertAdjacentHTML('beforeend', `<button class="rxb">✍️ Ya lo he dibujado en papel → ver el árbol para comprobar</button>`);
+  $('.rxb', el).onclick = () => el.classList.add('show');
+}
 function mountAny(el, ex) {
   if (ex.kind === 'graph') mountGraphEx(el, ex);
-  else if (ex.kind === 'tree') mountTreeEx(el, ex);
-  else if (ex.kind === 'ab') mountABEx(el, ex);
+  else if (ex.kind === 'tree') { mountTreeEx(el, ex); rxWrap(el); }
+  else if (ex.kind === 'ab') { mountABEx(el, ex); rxWrap(el); }
   else if (ex.kind === 'html') el.innerHTML = `<div class="learn">${ex.html}</div>`;
   else if (ex.kind === 'multi') mountMulti(el, ex);
   else mountQA(el, ex);
@@ -163,7 +170,11 @@ function lesson(id, part) {
     return;
   }
   const jump = `<div class="jump"><span class="lbl">Ir al ejercicio:</span>${l.ex.map((e, n) => `<button data-go="${e.id}" class="${DONE[e.id] ? 'hecho' : ''}" title="${esc(e.title.replace(/<[^>]+>/g, ''))}">${n + 1}</button>`).join('')}</div>`;
-  $('#app').innerHTML = head + sw + jump +
+  const hasTree = l.ex.some(e => e.kind === 'tree' || e.kind === 'ab' || (e.parts || []).some(p => p.kind === 'tree' || p.kind === 'ab'));
+  const rxOn = localStorage.getItem('ia-realexam') !== '0';
+  document.body.classList.toggle('realexam', hasTree && rxOn);
+  const rxbar = hasTree ? `<label class="rxbar"><input type="checkbox" id="rxck" ${rxOn ? 'checked' : ''}> <span><b>📝 Como en el examen:</b> el árbol no te lo dan. Dibújalo tú en papel a partir del enunciado y luego ábrelo para comprobar.</span></label>` : '';
+  $('#app').innerHTML = head + sw + rxbar + jump +
     l.ex.map(e => `<section class="ex ${e.variant ? 'var' : ''}" data-id="${e.id}"><header><h3>${e.title}</h3><span class="ok">${DONE[e.id] ? '✓ hecho' : ''}</span></header>
       <div class="help"><button data-h="guia">🧭 Guía: cómo se hace</button><button data-h="sol">✅ Ver la solución</button><button data-h="ia" class="iab">🤖 Preguntar al asistente</button></div><div class="hpanel"></div><div class="body"></div></section>`).join('') + nav;
   $$('.ex[data-id]').forEach(sec => sec.querySelector('.help').addEventListener('click', ev => {
@@ -181,6 +192,7 @@ function lesson(id, part) {
     else if (b.dataset.h === 'guia') p.innerHTML = `<div class="learn">${guiaHTML(ex, l)}</div>`;
     else mountSol(p, ex);
   }));
+  if (hasTree) $('#rxck').onchange = e => { localStorage.setItem('ia-realexam', e.target.checked ? '1' : '0'); document.body.classList.toggle('realexam', e.target.checked); };
   $('.jump').addEventListener('click', ev => { const id = ev.target.closest('[data-go]')?.dataset.go; if (id) $(`.ex[data-id="${id}"]`).scrollIntoView({ behavior: 'smooth' }); });
   l.ex.forEach(e => {
     const ex = { ...e };
@@ -194,6 +206,8 @@ function route() {
   document.body.classList.remove('cover');
   if (!id) portada();
   else if (id === 'tema3' || id === 'tema4') temaPage(+id.slice(4));
+  else if (/^tema[125]$/.test(id)) teoriaPage(+id.slice(4));
+  else if (/^jt\d-/.test(id)) jugarPage(id);
   else if (id === 'examen') examPage();
   else if (id === 'progreso') progresoPage();
   else { const [a, b] = id.split('/'); lesson(a, b); }
@@ -204,8 +218,8 @@ function buildNav() {
   const cur = location.hash.replace(/^#\/?/, '').split('/')[0];
   const sec = n => `<div class="ncol"><a class="nt t${n}" href="#/tema${n}">Tema ${n} · ${TEMAS[n].t}</a>${LESSONS.filter(l => l.tema === n).map(l =>
     `<div class="nl ${cur === l.id ? 'on' : ''}"><a href="#/${l.id}">${l.t}</a><span><a href="#/${l.id}/teoria" title="Teoría">📖</a><a href="#/${l.id}/ejercicios" title="Ejercicios">✏️ ${doneIn(l)}/${l.ex.length}</a></span></div>`).join('')}</div>`;
-  $('#topnav').innerHTML = `<a href="#/">Portada</a><a href="#/tema3" class="${cur === 'tema3' ? 'on' : ''}">Tema 3</a><a href="#/tema4" class="${cur === 'tema4' ? 'on' : ''}">Tema 4</a><a href="#/examen" class="${cur === 'examen' ? 'on' : ''}">📝 Examen</a><a href="#/progreso" class="${cur === 'progreso' ? 'on' : ''}">📈 Mi progreso</a>`;
-  $('#menuPanel').innerHTML = `<div class="mhead"><b>☰ Ir a…</b><button onclick="toggleMenu(false)" title="Cerrar">✕</button></div><div class="ndrop">${sec(3)}${sec(4)}<div class="ncol"><span class="nt">Más</span><div class="nl"><a href="#/examen">📝 Modo examen</a></div><div class="nl"><a href="#/progreso">📈 Mi progreso</a></div><div class="nl"><a href="#/">🏠 Portada</a></div></div></div>`;
+  $('#topnav').innerHTML = `<a href="#/">Portada</a><a href="#/tema1" class="${cur === 'tema1' ? 'on' : ''}">Tema 1</a><a href="#/tema2" class="${cur === 'tema2' ? 'on' : ''}">Tema 2</a><a href="#/tema3" class="${cur === 'tema3' ? 'on' : ''}">Tema 3</a><a href="#/tema4" class="${cur === 'tema4' ? 'on' : ''}">Tema 4</a><a href="#/tema5" class="${cur === 'tema5' ? 'on' : ''}">Tema 5</a><a href="#/examen" class="${cur === 'examen' ? 'on' : ''}">📝 Examen</a><a href="#/progreso" class="${cur === 'progreso' ? 'on' : ''}">📈 Mi progreso</a>`;
+  $('#menuPanel').innerHTML = `<div class="mhead"><b>☰ Ir a…</b><button onclick="toggleMenu(false)" title="Cerrar">✕</button></div><div class="ndrop">${sec(3)}${sec(4)}<div class="ncol"><span class="nt">🎮 Teoría en modo juego</span>${[1, 2, 5].map(n => `<div class="nl"><a href="#/tema${n}">${TEORIA[n].e} Tema ${n} · ${TEORIA[n].t}</a><span>⭐ ${jTotal(n).s}/${jTotal(n).max}</span></div>`).join('')}</div><div class="ncol"><span class="nt">Más</span><div class="nl"><a href="#/examen">📝 Modo examen</a></div><div class="nl"><a href="#/progreso">📈 Mi progreso</a></div><div class="nl"><a href="#/">🏠 Portada</a></div></div></div>`;
 }
 function toggleMenu(v) { const o = v ?? !document.body.classList.contains('menu-open'); document.body.classList.toggle('menu-open', o); }
 document.addEventListener('click', e => { if (!document.body.classList.contains('menu-open')) return; if (e.target.closest('#menuPanel a') || (!e.target.closest('#menuPanel') && !e.target.closest('#menuBtn'))) toggleMenu(false); });

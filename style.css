@@ -376,3 +376,57 @@ input.fin.path{flex:1;min-width:160px}
 .hcat h3{margin:0 0 6px;font-size:17px}
 .hcat p{margin:4px 0}
 .pbak{margin:14px 0}.pbak h3{margin:0 0 6px}
+
+/* ===== Teoría en modo juego (Temas 1, 2, 5) ===== */
+:root{--j1:#6b3fb0;--j2:#1f7a5a;--j5:#a35a00}
+@media (prefers-color-scheme:dark){:root{--j1:#b79af0;--j2:#5ccf98;--j5:#f0b060}}
+.j1{--jc:var(--j1)}.j2{--jc:var(--j2)}.j5{--jc:var(--j5)}
+.tag.j1,.tag.j2,.tag.j5{background:var(--jc)}
+.jcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px auto 18px;max-width:900px}
+.jcard{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-top:5px solid var(--jc);border-radius:14px;padding:14px 16px;text-align:left;transition:transform .12s,box-shadow .12s}
+.jcard:hover{transform:translateY(-3px);box-shadow:0 6px 18px rgba(0,0,0,.1)}
+.jcard .je{font-size:30px}.jcard .tn{font-size:12px;font-weight:700;color:var(--jc);text-transform:uppercase;letter-spacing:.05em}
+.jcard b{font-size:17px}.jcard .ts,.jcard .tp{font-size:13px;color:var(--mut)}
+.jhero{display:flex;gap:18px;align-items:center;background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--jc);border-radius:16px;padding:18px 22px;margin:6px 0 16px}
+.jhero .je{font-size:60px;line-height:1}.jhero .tn{font-size:12px;font-weight:700;color:var(--jc);text-transform:uppercase;letter-spacing:.05em}
+.jhero h1{margin:2px 0 4px}.jhero .lead{margin:0}.jtot{margin:8px 0 0;font-weight:700}
+.jrules{font-size:15px}
+.jmap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0 4px;position:relative}
+.jnode{display:flex;align-items:center;gap:14px;width:min(380px,92%);transform:translateX(var(--off));text-decoration:none;color:var(--tx);background:var(--card);border:2px solid var(--bd);border-radius:999px;padding:8px 18px 8px 8px;transition:transform .12s,box-shadow .12s}
+.jnode:not(.lock):hover{box-shadow:0 6px 18px rgba(0,0,0,.12);border-color:var(--jc)}
+.jnode .jbub{flex:0 0 58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:var(--jc);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.jnode.done .jbub{outline:4px solid #f2c230;outline-offset:2px}
+.jnode.lock{opacity:.5;cursor:not-allowed}.jnode.lock .jbub{background:var(--bd);box-shadow:none}
+.jnode .jtxt{display:flex;flex-direction:column;line-height:1.25}.jnode small{color:var(--mut);font-size:12px}
+.jnode .jst{font-style:normal;color:#e0a800;letter-spacing:2px}
+.jnode.boss .jbub{flex-basis:70px;height:70px;font-size:36px;background:linear-gradient(135deg,#f2c230,#e07b00)}
+@media (max-width:600px){.jnode{transform:none}.jhero .je{font-size:44px}}
+.jlearn ul{padding-left:20px}.jlearn li{margin:4px 0}
+.jbar{display:flex;align-items:center;gap:12px;margin:6px 0 12px}
+.jbar .jl{font-size:20px;letter-spacing:2px;white-space:nowrap}
+.jbar .jp{flex:1;height:12px;background:var(--code);border-radius:6px;overflow:hidden}
+.jbar .jp i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.jbar .jxp{font-weight:800;color:#c78a00;white-space:nowrap}
+.jq h2{margin:4px 0 14px;font-size:20px}.jqn{margin:0;color:var(--mut);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.jopts{display:grid;gap:10px}
+.jo{display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:var(--tx);background:var(--card);border:2px solid var(--bd);border-bottom-width:4px;border-radius:12px;padding:10px 14px;cursor:pointer;transition:border-color .1s,transform .1s}
+.jo:hover:not(:disabled){border-color:var(--acc);transform:translateY(-1px)}
+.jo span{flex:0 0 28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--code)}
+.jo:disabled{cursor:default}
+.jo.ok{border-color:var(--ok);background:var(--okbg)}.jo.ok span{background:var(--ok);color:#fff}
+.jo.no{border-color:var(--bad);background:var(--badbg)}.jo.no span{background:var(--bad);color:#fff}
+.jfb>div{border-radius:10px;padding:10px 14px;margin:14px 0 10px}.jfb p{margin:4px 0 0}
+.jgood{background:var(--okbg);border-left:5px solid var(--ok)}.jbad{background:var(--badbg);border-left:5px solid var(--bad)}
+.jnext{font-size:16px;padding:10px 22px}
+.jrep{margin-top:10px}.jrep summary{cursor:pointer;color:var(--acc);font-weight:600;margin-bottom:8px}
+.jend{text-align:center;padding:28px 20px}.jbig{font-size:70px;line-height:1.1}
+.jstars{font-size:44px;color:#e0a800;letter-spacing:6px;margin:4px 0}
+.jbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.jgo{font-size:17px;padding:12px 26px}
+
+/* ===== Modo "como en el examen": árboles ocultos hasta dibujarlos en papel ===== */
+.rxb{display:none}
+.rxbar{display:flex;gap:10px;align-items:flex-start;background:var(--warnbg);border-left:5px solid var(--warn);border-radius:10px;padding:10px 14px;margin:0 0 14px;cursor:pointer;font-size:15px}
+.rxbar input{margin-top:5px;transform:scale(1.3)}
+body.realexam .ex[data-id] .tx:not(.show)>:not(.intro):not(.rxb){display:none}
+body.realexam .ex[data-id] .tx:not(.show) .rxb{display:block;margin:10px 0;padding:10px 16px;font-weight:600;border:2px dashed var(--acc);color:var(--acc);background:var(--card)}
