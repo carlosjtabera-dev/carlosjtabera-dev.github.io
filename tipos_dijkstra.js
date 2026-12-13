@@ -12,7 +12,9 @@ Object.assign(GRAPHS, {
       ['ARA', 'IND', 0.9], ['PER', 'IND', 0.8], ['PER', 'CHI', 0.6], ['IND', 'CHI', 0.9], ['IND', 'SOM', 0.6], ['CHI', 'JAV', 0.9]] }
 });
 /* el mismo grafo con pesos −ln(p): 0.9 → 0.105 · 0.8 → 0.223 · 0.6 → 0.511 */
-GRAPHS.gSegL = { ...GRAPHS.gSeg, edges: GRAPHS.gSeg.edges.map(([a, b, p]) => [a, b, +(-Math.log(p)).toFixed(3)]) };
+GRAPHS.gPprob = { ...GRAPHS.gP, edges: [['A1', 'A2', 0.75], ['A1', 'B1', 0.8], ['B1', 'C1', 0.7], ['C1', 'D1', 0.65], ['D1', 'D2', 0.8], ['A2', 'B2', 0.45], ['B1', 'B2', 0.85], ['B2', 'C2', 0.55], ['C1', 'C2', 0.65],
+  ['C2', 'D2', 0.85], ['A2', 'A3', 0.6], ['B2', 'B3', 0.75], ['A3', 'B3', 0.6], ['B3', 'C3', 0.8], ['C2', 'C3', 0.7], ['C3', 'D3', 0.5], ['D2', 'D3', 0.65]] };
+GRAPHS.gSegL ={ ...GRAPHS.gSeg, edges: GRAPHS.gSeg.edges.map(([a, b, p]) => [a, b, +(-Math.log(p)).toFixed(3)]) };
 
 (() => {
   const i = LESSONS.findIndex(l => l.id === 'practica-variantes');
@@ -145,6 +147,27 @@ probabilidad = <span class="hl">e^(−cost)</span>                # deshago el c
           { type: 'num', q: '¿Cuál es la mayor carga (toneladas) que puede llevar el camión?', ans: 6, why: 'A2–B2–C2–C3–D3–D2: puentes 11, 9, 6, 10, 7 → el más débil es 6.' },
           { type: 'choice', q: 'Con el mismo grafo, tu parcial era «max, saca el menor, empieza en 0». ¿Qué tienen en común las dos variantes?', opts: ['Las dos miran solo UNA arista de la ruta (la peor), no la suma', 'Las dos suman los pesos', 'Las dos sacan el menor de Q'], ans: 'Las dos miran solo UNA arista de la ruta (la peor), no la suma', why: 'Depósito: la pista más LARGA (max), y quiero que sea pequeña → saco el menor. Camión: el puente más DÉBIL (min), y quiero que sea grande → saco el mayor. Son la misma idea dada la vuelta.' },
           { type: 'choice', q: '¿Por qué lo que sale de Q ya es definitivo?', opts: ['Alargar una ruta nunca sube su carga (min(cost, w) ≤ cost), y todo lo que queda en Q vale igual o menos', 'Porque los pesos son positivos', 'Porque el grafo no tiene ciclos'], ans: 'Alargar una ruta nunca sube su carga (min(cost, w) ≤ cost), y todo lo que queda en Q vale igual o menos', why: 'La demostración del Dijkstra normal, dada la vuelta: aquí sacamos el mayor y el min nunca sube.' }
+        ] }
+      ] },
+    { id: 'td-tormenta', kind: 'multi', title: 'Ejercicio 6 · 🌪️ El mismo grafo del parcial, otra variante más (adivínala)',
+      intro: `<div class="nb"><p><b>Enunciado (estilo examen):</b> el mismo desierto del parcial, pero ahora hay <b>tormentas de arena</b>. El servicio meteorológico da, para cada pista, la <b>probabilidad de cruzarla sin que te pille una tormenta</b> (las pistas largas son más peligrosas). Las tormentas de pistas distintas son <b>independientes</b>. Se puede ir en los dos sentidos.</p>
+<p>Sales de <b>A2</b> y quieres llegar a <b>D2</b> con la <b>mayor probabilidad posible</b> de no encontrarte ninguna tormenta en todo el viaje.</p>
+<p class="mut">Ejemplo: A2 → B2 → C2 → D2 tiene pistas con probabilidad 0.45, 0.55 y 0.85.</p></div>`,
+      parts: [
+        { kind: 'qa', title: 'a) Antes de calcular nada: ¿qué Dijkstra es?', intro: '__GgPprob__', steps: [
+          { type: 'choice', q: 'En el ejemplo A2 → B2 → C2 → D2, ¿cuál es la probabilidad de llegar sin tormenta?', opts: ['0.45 · 0.55 · 0.85 ≈ 0.21', '0.45 + 0.55 + 0.85 = 1.85', 'min(0.45, 0.55, 0.85) = 0.45', 'max(0.45, 0.55, 0.85) = 0.85'], ans: '0.45 · 0.55 · 0.85 ≈ 0.21', why: 'Tienes que librarte en la 1ª Y en la 2ª Y en la 3ª, y son independientes: se multiplican. La suma da 1.85, que ni siquiera es una probabilidad.' },
+          { type: 'choice', q: 'Pregunta mágica: llevo una ruta con probabilidad 0.6 y cruzo una pista de 0.5. ¿Qué probabilidad tengo ahora?', opts: ['0.3', '0.5', '0.6', '1.1'], ans: '0.3', why: '0.6 · 0.5 = 0.3. Fíjate: NO es el min (0.5). Cada pista te quita un poco más, no solo la peor.' },
+          { type: 'choice', q: 'Entonces, ¿qué escribo en Q.add(n, …)?', opts: DIJ_OPTS, ans: DIJ_OPTS[3], why: 'cost · p: multiplico lo que llevo por la probabilidad de la pista.' },
+          { type: 'choice', q: '¿Saco de Q el menor o el mayor?', opts: ['El mayor', 'El menor'], ans: 'El mayor', why: 'Quiero MUCHA probabilidad. Y como p ≤ 1, multiplicar nunca sube: el mayor que saco ya es definitivo.' },
+          { type: 'choice', q: '¿Con qué valor empieza A2?', opts: ['1', '0', '+∞'], ans: '1', why: 'Sin haber cruzado nada, la probabilidad de estar a salvo es 1 (100 %). Con 0, todos los productos darían 0.' },
+          { type: 'choice', q: 'Truco del profesor: si cambio cada p por −ln(p), ¿qué Dijkstra hago?', opts: ['El normal: sumo y saco el menor, empezando en 0', 'Max, saco el menor', 'Producto, saco el mayor'], ans: 'El normal: sumo y saco el menor, empezando en 0', why: 'ln(a·b) = ln a + ln b, y el − da la vuelta a mayor/menor. Al final, la probabilidad es e^(−coste).' }
+        ] },
+        { kind: 'graph', title: 'b) Aplícalo de A2 a D2', graph: 'gPprob', mode: 'prod', start: 'A2', end: 'D2',
+          intro: 'Ahora haz el Dijkstra con lo que has decidido. Empates: orden alfabético.',
+          outro: 'Probabilidad ≈ 0.238 por A2–A1–B1–B2–C2–D2: 0.75 · 0.8 · 0.85 · 0.55 · 0.85. Por arriba (…C1–D1–D2) da 0.218 y la directa A2–B2–C2–D2 da 0.210.' },
+        { kind: 'qa', title: 'c) Resultado y comparación', steps: [
+          { type: 'num', q: '¿Cuál es la mayor probabilidad de llegar sin tormenta? (3 decimales)', ans: 0.238, tol: 0.001, why: '0.75 · 0.8 · 0.85 · 0.55 · 0.85 = 0.238425.' },
+          { type: 'choice', q: 'Con el mismo mapa: parcial (max, saca el menor), camión (min, saca el mayor) y tormentas (producto, saca el mayor). ¿Qué decide qué pones en Q.add?', opts: ['Cómo se calcula el valor de UNA ruta (la peor pista, el puente más débil, o todas multiplicadas)', 'Si te piden el menor o el mayor', 'El tamaño del grafo'], ans: 'Cómo se calcula el valor de UNA ruta (la peor pista, el puente más débil, o todas multiplicadas)', why: 'Q.add = cómo vale una ruta. Sacar menor/mayor = qué te piden. Valor inicial = el neutro (0 para suma y max, +∞ para min, 1 para producto).' }
         ] }
       ] }
   ] });
