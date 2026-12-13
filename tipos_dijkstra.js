@@ -1,0 +1,107 @@
+/* ===== Tipos de Dijkstra: cómo saber cuál es (grafo pequeño) + ruta segura + parcial ===== */
+Object.assign(GRAPHS, {
+  /* grafo pequeño para el depósito (max) */
+  gMiniDep: { hgt: 230, nodes: { S: [60, 150], A: [260, 50], M: [460, 150] },
+    edges: [['S', 'M', 9], ['S', 'A', 5], ['A', 'M', 5]] },
+  /* grafo pequeño para probabilidades (producto) */
+  gMiniSeg: { hgt: 300, nodes: { S: [50, 150], A: [200, 45], B: [170, 255], C: [330, 255], M: [470, 150] },
+    edges: [['S', 'M', 0.5], ['S', 'A', 0.9], ['A', 'M', 0.9], ['S', 'B', 0.7], ['B', 'C', 0.7], ['C', 'M', 0.7]] },
+  /* Ruta de la Seda (ejercicio 3.e01 del profesor) */
+  gSeg: { hgt: 400, nodes: { EUR: [45, 90], EGY: [135, 225], PER: [255, 85], ARA: [275, 255], SOM: [330, 360], IND: [405, 185], CHI: [495, 80], JAV: [505, 300] },
+    edges: [['EUR', 'EGY', 0.9], ['EUR', 'PER', 0.8], ['EGY', 'PER', 0.9], ['EGY', 'ARA', 0.9], ['EGY', 'SOM', 0.6], ['ARA', 'PER', 0.9], ['ARA', 'SOM', 0.8],
+      ['ARA', 'IND', 0.9], ['PER', 'IND', 0.8], ['PER', 'CHI', 0.6], ['IND', 'CHI', 0.9], ['IND', 'SOM', 0.6], ['CHI', 'JAV', 0.9]] }
+});
+/* el mismo grafo con pesos −ln(p): 0.9 → 0.105 · 0.8 → 0.223 · 0.6 → 0.511 */
+GRAPHS.gSegL = { ...GRAPHS.gSeg, edges: GRAPHS.gSeg.edges.map(([a, b, p]) => [a, b, +(-Math.log(p)).toFixed(3)]) };
+
+(() => {
+  const i = LESSONS.findIndex(l => l.id === 'practica-variantes');
+  LESSONS.splice(i + 1, 0,
+{ id: 'tipos-dijkstra', tema: 3, t: 'Dijkstra: ¿cuál es? (con un grafo pequeño)', sub: 'Ruta segura, depósito y cómo cambia el pseudocódigo',
+  learn: `
+<p>Lo difícil de estos ejercicios no es hacer Dijkstra: es <b>saber qué Dijkstra te piden</b>. Para eso, haz lo que hace el profesor: <b>inventa un grafo pequeñito</b> (3–5 nodos, dos o tres rutas) y comprueba a mano qué ruta es la buena según el enunciado. Así ves qué operación tienes que usar.</p>
+
+<h3>🔍 El método del grafo pequeño (4 pasos)</h3>
+<ol><li><b>Dibuja</b> un grafo de 3–5 nodos con dos o tres rutas distintas de S a M (una corta y otra larga).</li>
+<li><b>Calcula a mano</b>, para cada ruta, lo que pide el enunciado: ¿cuántos litros necesito? ¿qué probabilidad tengo de llegar? ¿cuánto peso aguanta?</li>
+<li><b>Decide cuál es la mejor ruta</b> según eso, y mira si es la que daría el Dijkstra normal (la de menor suma).</li>
+<li>Si no coincide, <b>no es el normal</b>. Mira qué operación te ha dado el número correcto (+, max, min o ·) y si querías el menor o el mayor. Esa es tu variante.</li></ol>
+
+<h3>⛽ Grafo pequeño del parcial (depósito)</h3>
+<p>S–M directo = 9 litros · S–A = 5 · A–M = 5. «¿Qué depósito necesito?» = el tramo más largo que tengo que hacer sin repostar.</p>
+<div class="tw"><table class="t"><tr><th>Ruta</th><th>Litros totales (suma)</th><th>Depósito que necesito</th></tr>
+<tr><td>S → M</td><td><b>9</b> ← la elige el normal</td><td>9</td></tr>
+<tr><td>S → A → M</td><td>10</td><td><b>max(5, 5) = 5</b> ← la buena</td></tr></table></div>
+<p>El normal elige S → M, pero con esa ruta necesito un depósito de 9. La buena es S → A → M (depósito 5). El número correcto sale con <b>max</b>, y lo quiero <b>pequeño</b> → <code>max(cost, w)</code>, saco el <b>menor</b>, S empieza en <b>0</b>.</p>
+
+<h3>🐫 Grafo pequeño de la ruta segura (probabilidades)</h3>
+<p>Cada arista es la probabilidad de no ser asaltado en ese tramo. S–M = 0.5 · S–A–M = 0.9 y 0.9 · S–B–C–M = 0.7, 0.7 y 0.7.</p>
+<div class="tw"><table class="t"><tr><th>Ruta</th><th>Suma</th><th>Probabilidad de llegar (producto)</th></tr>
+<tr><td>S → M</td><td><b>0.5</b> ← la elige el normal (menor suma)</td><td>0.5</td></tr>
+<tr><td>S → A → M</td><td>1.8</td><td><b>0.9 · 0.9 = 0.81</b> ← la buena</td></tr>
+<tr><td>S → B → C → M</td><td><b>2.1</b> ← la elegiría «sumar y sacar el mayor»</td><td>0.7³ = 0.343</td></tr></table></div>
+<p><b>Sumar no sirve de ninguna forma:</b> con la menor suma te sale la ruta peor (0.5), y con la mayor suma, la más larga (0.343). Para sobrevivir hay que pasar el tramo 1 <b>y</b> el 2 <b>y</b> el 3 → se <b>multiplica</b>. Y quiero la probabilidad <b>grande</b> → <code>cost · p</code>, saco el <b>mayor</b>, S empieza en <b>1</b>.</p>
+
+<h3>📜 Cómo cambia el pseudocódigo</h3>
+<p>Es <b>el mismo bucle</b>. Solo tocas <b>tres sitios</b> (en amarillo):</p>
+<pre class="ps">dijkstra(graph, start, end) -> cost
+  T = {}; Q = [start: <span class="hl">INICIO</span>]
+  while not Q.empty:
+    node, cost = Q.<span class="hl">pop_MEJOR</span>
+    if node in T: continue
+    T[node] = cost
+    if node == end: return cost
+    for n in node.neighbors:
+      Q.add(n, <span class="hl">COMBINAR(cost, node.distance(n))</span>)</pre>
+<div class="tw"><table class="t"><tr><th>Qué piden</th><th>INICIO</th><th>pop_MEJOR</th><th>COMBINAR(cost, w)</th></tr>
+<tr><td>distancia / tiempo total (normal)</td><td>0</td><td>pop_less_cost (menor)</td><td><code>cost + w</code></td></tr>
+<tr><td>⛽ depósito mínimo, el peor tramo (parcial)</td><td>0</td><td>pop_less_cost (menor)</td><td><code>max(cost, w)</code></td></tr>
+<tr><td>🚚 carga máxima, puente más débil</td><td>+∞</td><td>pop_greater_cost (mayor)</td><td><code>min(cost, w)</code></td></tr>
+<tr><td>🐫 ruta más segura, probabilidad</td><td>1</td><td>pop_greater_cost (mayor)</td><td><code>cost · w</code></td></tr></table></div>
+
+<h3>🧮 La forma del profesor para probabilidades: −log y Dijkstra normal</h3>
+<p>En vez de cambiar el algoritmo, <b>cambia el grafo</b> y usa el Dijkstra normal tal cual:</p>
+<pre class="ps">for each edge e: w'(e) = <span class="hl">−ln(w(e))</span>     # 0.9 → 0.105 · 0.8 → 0.223 · 0.6 → 0.511
+cost = dijkstra(graph', start, end)      # el NORMAL: suma y saca el menor
+probabilidad = <span class="hl">e^(−cost)</span>                # deshago el cambio</pre>
+<ul><li><b>ln</b> convierte el producto en suma: ln(a · b) = ln a + ln b.</li>
+<li>El <b>signo menos</b> convierte «el mayor» en «el menor» (ln es creciente).</li>
+<li>Como p ≤ 1, −ln(p) ≥ 0: <b>no hay pesos negativos</b>, así que Dijkstra normal vale.</li></ul>
+<p>Son tres «teoremas» que usa el profesor: multiplicar todos los pesos por k &gt; 0 no cambia la ruta, el log pasa de producto a suma, y cambiar de signo pasa de máximo a mínimo.</p>
+
+<div class="nb">Grafo pequeño → calculo a mano lo que piden → ¿coincide con la menor suma? Si no: ¿+, max, min o ·? ¿menor o mayor?<br>Depósito = max, menor, 0 · Probabilidad = ·, mayor, 1 (o −ln y Dijkstra normal).</div>
+<p class="mut">📎 Ejercicios del profesor del Tema 3: <a href="https://jparisu.github.io/CUNEF_InteligenciaArtificial_MAT/ejercicios/ejercicios.html#category=Tema%203" target="_blank" rel="noopener">todos los ejercicios</a> · <a href="https://jparisu.github.io/CUNEF_InteligenciaArtificial_MAT/ejercicios/material/IA_03_e01_securepath.html" target="_blank" rel="noopener">3.e01 Camino seguro</a></p>`,
+  ejemplos: [
+    { kind: 'graph', title: 'Ejemplo 1 · Grafo pequeño del depósito con el Dijkstra NORMAL (mal)', graph: 'gMiniDep', mode: 'sum', start: 'S', end: 'M',
+      intro: 'Primero mira qué hace el Dijkstra normal (suma) en el grafo pequeño del depósito.',
+      outro: 'Elige S → M porque suma 9 &lt; 10. Pero por ahí el tramo más largo es de 9 litros: necesitas un depósito de 9. No es lo que piden.' },
+    { kind: 'graph', title: 'Ejemplo 2 · El mismo grafo con la variante max (bien)', graph: 'gMiniDep', mode: 'max', start: 'S', end: 'M',
+      intro: 'Ahora con <code>max(cost, w)</code> y sacando el menor. Fíjate en que M entra en Q primero con 9 (directo) y luego con 5 (por A); sale el 5.',
+      outro: 'Depósito 5 por S → A → M. Esto es lo que pedía el parcial, solo que en un grafo de 3 nodos.' },
+    { kind: 'graph', title: 'Ejemplo 3 · Grafo pequeño de probabilidades con el Dijkstra NORMAL (mal)', graph: 'gMiniSeg', mode: 'sum', start: 'S', end: 'M',
+      intro: 'El Dijkstra normal sumando probabilidades.',
+      outro: 'Elige S → M (suma 0.5), que solo da un 50 % de llegar sano, mucho peor que S → A → M (81 %). Sumar probabilidades no tiene sentido.' },
+    { kind: 'graph', title: 'Ejemplo 4 · El mismo grafo con la variante producto (bien)', graph: 'gMiniSeg', mode: 'prod', start: 'S', end: 'M',
+      intro: 'Ahora con <code>cost · p</code>, sacando el <b>mayor</b> y S empezando en <b>1</b>.',
+      outro: 'S → A → M con probabilidad 0.81. Esta es la idea de la Ruta de la Seda.' }
+  ],
+  ex: [
+    { id: 'td-cual', kind: 'qa', title: 'Ejercicio 1 · Antes de empezar: ¿qué Dijkstra es?', steps: [
+      { type: 'choice', q: 'Ruta de la Seda: cada tramo tiene una probabilidad de NO ser asaltado. Quiero la ruta más segura de Europa a China. ¿Cómo combino?', opts: ['cost · p (producto)', 'cost + p (suma)', 'max(cost, p)', 'min(cost, p)'], ans: 'cost · p (producto)', why: 'Para llegar sano tienes que sobrevivir a un tramo Y al siguiente Y al otro: las probabilidades se multiplican.' },
+      { type: 'choice', q: '¿Saco el menor o el mayor de Q?', opts: ['El mayor', 'El menor'], ans: 'El mayor', why: 'Quiero MUCHA probabilidad de llegar. Y como multiplicar por p ≤ 1 nunca sube, el mayor ya es definitivo.' },
+      { type: 'choice', q: '¿Con qué valor empieza EUR?', opts: ['1', '0', '+∞'], ans: '1', why: 'Sin haber hecho ningún tramo, la probabilidad de estar sano es 1 (100 %). Con 0, todo producto daría 0.' },
+      { type: 'choice', q: 'Forma del profesor: cambio cada p por −ln(p). ¿Por qué después vale el Dijkstra NORMAL?', opts: ['El ln pasa de producto a suma, el menos pasa de mayor a menor, y −ln(p) ≥ 0', 'Porque el ln hace que todo sea entero', 'No vale, hay que usar A*'], ans: 'El ln pasa de producto a suma, el menos pasa de mayor a menor, y −ln(p) ≥ 0', why: 'Maximizar ∏p = minimizar Σ −ln(p). Y no hay pesos negativos porque p ≤ 1.' },
+      { type: 'num', q: '−ln(0.9) = ? (3 decimales)', ans: 0.105, tol: 0.0015, why: 'ln(0.9) ≈ −0.105.' },
+      { type: 'choice', q: 'El parcial (gasolineras): el depósito tiene que aguantar el tramo más largo de la ruta. ¿Qué variante es?', opts: ['max(cost, w), saco el menor, empieza en 0', 'cost + w, saco el menor', 'min(cost, w), saco el mayor', 'cost · w, saco el mayor'], ans: 'max(cost, w), saco el menor, empieza en 0', why: 'Lo que importa es el peor tramo → max. Lo quiero pequeño → el menor.' }
+    ] },
+    { id: 'td-seg', kind: 'graph', title: 'Ejercicio 2 · 🐫 Ruta de la Seda: la ruta más segura de EUR a CHI (producto)', graph: 'gSeg', mode: 'prod', start: 'EUR', end: 'CHI',
+      intro: 'Ejercicio 3.e01 del profesor. Cada arista es la probabilidad de no ser asaltado en ese tramo. Busca la ruta más segura de <b>EUR</b> a <b>CHI</b>: <code>cost · p</code>, saca el <b>mayor</b>, EUR empieza en <b>1</b>. Empates: orden alfabético.',
+      outro: 'EUR → EGY → ARA → IND → CHI = 0.9⁴ ≈ 0.656 (66 %). Fíjate: va por 4 tramos y gana a EUR → PER → CHI (2 tramos, 0.8 · 0.6 = 0.48).' },
+    { id: 'td-segL', kind: 'graph', title: 'Ejercicio 3 · 🐫 La misma ruta a la manera del profesor (−ln y Dijkstra normal)', graph: 'gSegL', mode: 'sum', start: 'EUR', end: 'CHI',
+      intro: 'El mismo mapa, pero cada probabilidad ya está cambiada por <b>−ln(p)</b>: 0.9 → 0.105, 0.8 → 0.223, 0.6 → 0.511. Ahora es el <b>Dijkstra normal</b>: suma y saca el menor. Al final, la probabilidad es e^(−coste).',
+      outro: 'Coste 0.42 por EUR → EGY → ARA → IND → CHI. Probabilidad = e^(−0.42) ≈ 0.66. ¡La misma ruta que con el producto!' },
+    { id: 'td-depP', kind: 'graph', title: 'Ejercicio 4 · ⛽ Tu parcial: depósito mínimo (max)', graph: 'gP', mode: 'max', start: 'A2', end: 'D2',
+      intro: 'Un coche va de <b>A2</b> a <b>D2</b>; cada arista son los litros de ese tramo y solo reposta en las gasolineras. El depósito de una ruta es su tramo más largo. Calcula el <b>depósito mínimo</b>: <code>max(cost, w)</code>, saca el menor, A2 empieza en 0. Empates: orden alfabético.',
+      outro: 'Depósito 6 por A2–A1–B1–B2–B3–C3–C2–D2. El Dijkstra normal daría 23 litros en total, pero pasando por A2–B2 = 11 (depósito 11).' }
+  ] });
+})();
