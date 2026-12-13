@@ -100,8 +100,28 @@ probabilidad = <span class="hl">e^(−cost)</span>                # deshago el c
     { id: 'td-segL', kind: 'graph', title: 'Ejercicio 3 · 🐫 La misma ruta a la manera del profesor (−ln y Dijkstra normal)', graph: 'gSegL', mode: 'sum', start: 'EUR', end: 'CHI',
       intro: 'El mismo mapa, pero cada probabilidad ya está cambiada por <b>−ln(p)</b>: 0.9 → 0.105, 0.8 → 0.223, 0.6 → 0.511. Ahora es el <b>Dijkstra normal</b>: suma y saca el menor. Al final, la probabilidad es e^(−coste).',
       outro: 'Coste 0.42 por EUR → EGY → ARA → IND → CHI. Probabilidad = e^(−0.42) ≈ 0.66. ¡La misma ruta que con el producto!' },
-    { id: 'td-depP', kind: 'graph', title: 'Ejercicio 4 · ⛽ Tu parcial: depósito mínimo (max)', graph: 'gP', mode: 'max', start: 'A2', end: 'D2',
-      intro: 'Un coche va de <b>A2</b> a <b>D2</b>; cada arista son los litros de ese tramo y solo reposta en las gasolineras. El depósito de una ruta es su tramo más largo. Calcula el <b>depósito mínimo</b>: <code>max(cost, w)</code>, saca el menor, A2 empieza en 0. Empates: orden alfabético.',
-      outro: 'Depósito 6 por A2–A1–B1–B2–B3–C3–C2–D2. El Dijkstra normal daría 23 litros en total, pero pasando por A2–B2 = 11 (depósito 11).' }
+    { id: 'td-parcial', kind: 'multi', title: 'Ejercicio 4 · ⛽ Tu parcial, como en el examen (adivina tú la variante)',
+      intro: `<div class="nb"><p><b>Enunciado (parcial MAT 26/27 · Q1, con mis palabras):</b> vas a cruzar el desierto en coche. El mapa muestra gasolineras unidas por pistas; cada pista lleva los <b>litros</b> que gastas al recorrerla (se puede ir en los dos sentidos). Sales de <b>A2</b> y quieres llegar a <b>D2</b>. Solo puedes repostar en las gasolineras, y allí llenas el depósito entero.</p>
+<p>Tienes que alquilar un coche, y cuanto <b>más pequeño</b> sea su depósito, mejor (pesa menos y es más barato). Pero el depósito tiene que dar para la <b>pista más larga</b> de la ruta que elijas. El depósito que necesita una ruta P = (v₀, …, v_k) es:</p>
+<p style="text-align:center"><code>dep(P) = max cost(vᵢ, vᵢ₊₁)</code></p>
+<p>Buscas la ruta de A2 a D2 que necesite el <b>menor depósito</b>.</p>
+<p class="mut">Ejemplo: A2 → B2 → C2 → D2 gasta 11 + 9 + 3 = 23 litros, pero su primera pista ya pide 11 litros, así que dep = max(11, 9, 3) = 11.</p></div>`,
+      parts: [
+        { kind: 'qa', title: 'a) Antes de calcular nada: ¿qué Dijkstra es?', intro: '__GgP__', steps: [
+          { type: 'choice', q: '¿Sirve el Dijkstra normal (sumar litros)?', opts: ['No: la suma mide los litros totales, pero aquí solo importa la pista más larga', 'Sí, es el de siempre', 'No, no vale ningún Dijkstra'], ans: 'No: la suma mide los litros totales, pero aquí solo importa la pista más larga', why: 'El ejemplo del enunciado lo delata: la ruta de 23 litros necesita un depósito de 11. Gastar poco en total no es lo que piden.' },
+          { type: 'choice', q: 'Pregunta mágica: llevo una ruta que necesita un depósito de 5 y cruzo una pista de 8 litros. ¿Qué depósito necesito ahora?', opts: ['8', '13', '5', '40'], ans: '8', why: 'El depósito tiene que aguantar la pista más larga: max(5, 8) = 8.' },
+          { type: 'choice', q: 'Llevo depósito 5 y cruzo una pista de 3. ¿Y ahora?', opts: ['5', '8', '3', '15'], ans: '5', why: 'max(5, 3) = 5: la pista corta no cambia nada.' },
+          { type: 'choice', q: 'Entonces, ¿qué escribo en Q.add(n, …)?', opts: DIJ_OPTS, ans: DIJ_OPTS[1], why: 'Es lo que acabas de hacer: max(lo que llevo, la arista).' },
+          { type: 'choice', q: '¿Saco de Q el menor o el mayor?', opts: ['El menor', 'El mayor'], ans: 'El menor', why: 'Quiero el depósito PEQUEÑO. El max es cómo se calcula el depósito de una ruta; el «sacar el menor» es para elegir la mejor ruta.' },
+          { type: 'choice', q: '¿Con qué valor empieza A2?', opts: ['0', '1', '+∞'], ans: '0', why: 'Sin haber recorrido ninguna pista, no necesito depósito: 0. Y max(0, w) = w, así que la primera pista funciona bien.' }
+        ] },
+        { kind: 'graph', title: 'b) Aplícalo de A2 a D2', graph: 'gP', mode: 'max', start: 'A2', end: 'D2',
+          intro: 'Ahora haz el Dijkstra con lo que has decidido. Empates: orden alfabético.',
+          outro: 'Depósito 6 por A2–A1–B1–B2–B3–C3–C2–D2. El Dijkstra normal iría por A2–B2–C2–D2 (23 litros), pero necesitaría depósito 11.' },
+        { kind: 'qa', title: 'c) Resultado y demostración', steps: [
+          { type: 'num', q: '¿Cuál es el depósito mínimo (litros)?', ans: 6, why: 'Ruta A2–A1–B1–B2–B3–C3–C2–D2: pistas 5, 4, 3, 5, 4, 6, 3 → max = 6.' },
+          { type: 'choice', q: '¿Por qué lo que sale de Q ya es definitivo?', opts: ['Alargar una ruta nunca baja su máximo (max(cost, w) ≥ cost), y todo lo que queda en Q vale igual o más', 'Porque los pesos son enteros', 'Porque el grafo no tiene ciclos'], ans: 'Alargar una ruta nunca baja su máximo (max(cost, w) ≥ cost), y todo lo que queda en Q vale igual o más', why: 'Es la misma demostración que el Dijkstra normal, cambiando «sumar nunca baja» por «el máximo nunca baja».' }
+        ] }
+      ] }
   ] });
 })();
