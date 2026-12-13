@@ -122,6 +122,30 @@ probabilidad = <span class="hl">e^(−cost)</span>                # deshago el c
           { type: 'num', q: '¿Cuál es el depósito mínimo (litros)?', ans: 6, why: 'Ruta A2–A1–B1–B2–B3–C3–C2–D2: pistas 5, 4, 3, 5, 4, 6, 3 → max = 6.' },
           { type: 'choice', q: '¿Por qué lo que sale de Q ya es definitivo?', opts: ['Alargar una ruta nunca baja su máximo (max(cost, w) ≥ cost), y todo lo que queda en Q vale igual o más', 'Porque los pesos son enteros', 'Porque el grafo no tiene ciclos'], ans: 'Alargar una ruta nunca baja su máximo (max(cost, w) ≥ cost), y todo lo que queda en Q vale igual o más', why: 'Es la misma demostración que el Dijkstra normal, cambiando «sumar nunca baja» por «el máximo nunca baja».' }
         ] }
+      ] },
+    { id: 'td-camion', kind: 'multi', title: 'Ejercicio 5 · 🚚 El mismo grafo del parcial, otra variante (adivínala)',
+      intro: `<div class="nb"><p><b>Enunciado (estilo examen):</b> el mismo mapa del parcial, pero ahora es una red de pueblos unidos por carreteras. En cada carretera hay un <b>puente</b>, y el número de la arista es el <b>peso máximo (en toneladas)</b> que aguanta ese puente. Se puede ir en los dos sentidos.</p>
+<p>Una empresa tiene que llevar mercancía de <b>A2</b> a <b>D2</b> en <b>un solo viaje</b> con un camión, y quiere cargarlo lo <b>máximo posible</b>. Si el camión pesa más de lo que aguanta un puente, el puente se cae, así que la carga de una ruta está limitada por su <b>puente más débil</b>:</p>
+<p style="text-align:center"><code>carga(P) = min cost(vᵢ, vᵢ₊₁)</code></p>
+<p>Buscas la ruta de A2 a D2 que permita llevar la <b>mayor carga</b>.</p>
+<p class="mut">Ejemplo: A2 → B2 → C2 → D2 es la ruta más corta del mapa (11 + 9 + 3), pero su último puente solo aguanta 3 t, así que carga = min(11, 9, 3) = 3.</p></div>`,
+      parts: [
+        { kind: 'qa', title: 'a) Antes de calcular nada: ¿qué Dijkstra es?', intro: '__GgP__', steps: [
+          { type: 'choice', q: '¿Sirve el Dijkstra normal (sumar)?', opts: ['No: sumar toneladas de puentes distintos no significa nada, solo importa el puente más débil', 'Sí, es el de siempre', 'Sí, pero sacando el mayor'], ans: 'No: sumar toneladas de puentes distintos no significa nada, solo importa el puente más débil', why: 'El ejemplo lo delata: la ruta más corta solo deja llevar 3 t.' },
+          { type: 'choice', q: 'Pregunta mágica: llevo una ruta en la que puedo cargar 8 t y cruzo un puente que aguanta 5 t. ¿Cuánto puedo cargar ahora?', opts: ['5', '8', '13', '40'], ans: '5', why: 'El puente de 5 t limita todo el viaje: min(8, 5) = 5.' },
+          { type: 'choice', q: 'Llevo 8 t y cruzo un puente que aguanta 10 t. ¿Y ahora?', opts: ['8', '10', '18', '2'], ans: '8', why: 'min(8, 10) = 8: un puente fuerte no te deja cargar más de lo que ya te limitaba.' },
+          { type: 'choice', q: 'Entonces, ¿qué escribo en Q.add(n, …)?', opts: DIJ_OPTS, ans: DIJ_OPTS[2], why: 'min(lo que llevo, la arista): la carga solo puede bajar o quedarse igual.' },
+          { type: 'choice', q: '¿Saco de Q el menor o el mayor?', opts: ['El mayor', 'El menor'], ans: 'El mayor', why: 'Quiero cargar MUCHO. Y como min(cost, w) ≤ cost (alargar nunca sube), el mayor que saco ya no lo puede mejorar nadie.' },
+          { type: 'choice', q: '¿Con qué valor empieza A2?', opts: ['+∞', '0', '1'], ans: '+∞', why: 'Sin haber cruzado ningún puente no hay límite: +∞. Si empezaras en 0, min(0, w) = 0 en todas partes y nunca podrías cargar nada.' }
+        ] },
+        { kind: 'graph', title: 'b) Aplícalo de A2 a D2', graph: 'gP', mode: 'min', start: 'A2', end: 'D2',
+          intro: 'Ahora haz el Dijkstra con lo que has decidido. Empates: orden alfabético.',
+          outro: 'Carga máxima 6 t por A2–B2–C2–C3–D3–D2: min(11, 9, 6, 10, 7) = 6. La ruta corta (A2–B2–C2–D2) solo deja 3 t y la de arriba (…C1–D1–D2) 4 t.' },
+        { kind: 'qa', title: 'c) Resultado y comparación con tu parcial', steps: [
+          { type: 'num', q: '¿Cuál es la mayor carga (toneladas) que puede llevar el camión?', ans: 6, why: 'A2–B2–C2–C3–D3–D2: puentes 11, 9, 6, 10, 7 → el más débil es 6.' },
+          { type: 'choice', q: 'Con el mismo grafo, tu parcial era «max, saca el menor, empieza en 0». ¿Qué tienen en común las dos variantes?', opts: ['Las dos miran solo UNA arista de la ruta (la peor), no la suma', 'Las dos suman los pesos', 'Las dos sacan el menor de Q'], ans: 'Las dos miran solo UNA arista de la ruta (la peor), no la suma', why: 'Depósito: la pista más LARGA (max), y quiero que sea pequeña → saco el menor. Camión: el puente más DÉBIL (min), y quiero que sea grande → saco el mayor. Son la misma idea dada la vuelta.' },
+          { type: 'choice', q: '¿Por qué lo que sale de Q ya es definitivo?', opts: ['Alargar una ruta nunca sube su carga (min(cost, w) ≤ cost), y todo lo que queda en Q vale igual o menos', 'Porque los pesos son positivos', 'Porque el grafo no tiene ciclos'], ans: 'Alargar una ruta nunca sube su carga (min(cost, w) ≤ cost), y todo lo que queda en Q vale igual o menos', why: 'La demostración del Dijkstra normal, dada la vuelta: aquí sacamos el mayor y el min nunca sube.' }
+        ] }
       ] }
   ] });
 })();
