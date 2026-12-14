@@ -523,13 +523,14 @@ function jBossPool(n) {
 }
 const jStars = n =>'★★★'.slice(0, n) + '☆☆☆'.slice(0, 3 - n);
 const jKey = (n, k) => n + '-' + k;
-const jUnlocked = (n, k) => k === 0 || (k === 'boss' ? TEORIA[n].niveles.every((_, i) => JSTARS[jKey(n, i)] >= 1) : JSTARS[jKey(n, k - 1)] >= 1);
+const jLbl = n => TEORIA[n].lbl || "Tema " + n;
+const jUnlocked = (n, k) => k === 0 || TEORIA[n].libre || (k === 'boss' ? TEORIA[n].niveles.every((_, i) => JSTARS[jKey(n, i)] >= 1) : JSTARS[jKey(n, k - 1)] >= 1);
 const jTotal = n => { const L = TEORIA[n].niveles.length + 1; let s = 0; for (let i = 0; i < L - 1; i++) s += JSTARS[jKey(n, i)] || 0; s += JSTARS[jKey(n, 'boss')] || 0; return { s, max: 3 * L }; };
 
 function teoriaPage(n) {
   const T = TEORIA[n];
   if (!T) return portada();
-  document.title = `Tema ${n} · ${T.t}`;
+  document.title = `${T.t}`;
   const tot = jTotal(n);
   const nodo = (k, i) => {
     const boss = k === 'boss', lv = boss ? { t: 'Jefe final', e: '👑' } : T.niveles[k];
@@ -540,7 +541,7 @@ function teoriaPage(n) {
   };
   $('#app').innerHTML = `
   <div class="crumb"><a href="#/">← Portada</a></div>
-  <div class="jhero j${n}"><span class="je">${T.e}</span><div><span class="tn">Tema ${n} · teoría en modo juego</span><h1>${T.t}</h1><p class="lead">${T.sub}</p>
+  <div class="jhero j${n}"><span class="je">${T.e}</span><div><span class="tn">${jLbl(n)} · teoría en modo juego</span><h1>${T.t}</h1><p class="lead">${T.sub}</p>
     <p class="jtot">⭐ ${tot.s} / ${tot.max} estrellas</p></div></div>
   <div class="card jrules"><b>🎮 Cómo se juega:</b> en cada nivel lees una explicación cortita y luego respondes preguntas. Tienes <b>3 vidas ❤️</b>. Las que falles vuelven a salir al final. Sin fallos = ⭐⭐⭐. Al pasar un nivel se desbloquea el siguiente, y al final está el <b>jefe 👑</b> con preguntas de todo el tema.</div>
   <div class="jmap j${n}">${T.niveles.map((_, k) => nodo(k, k)).join('')}${nodo('boss', T.niveles.length)}</div>
@@ -556,10 +557,10 @@ function jugarPage(id) {
   if (!jUnlocked(n, k)) { location.hash = '#/tema' + n; return; }
   const boss = k === 'boss', lv = boss ? null : T.niveles[k];
   const title = boss ? '👑 Jefe final' : `${lv.e} ${lv.t}`;
-  document.title = `${boss ? 'Jefe final' : lv.t} · Tema ${n}`;
+  document.title = `${boss ? 'Jefe final' : lv.t} · ${jLbl(n)}`;
   const pool = boss ? jBossPool(n) : jShuffle(lv.qs);
-  const head = `<div class="crumb"><a href="#/tema${n}">← Mapa del Tema ${n}</a></div>
-    <span class="tag j${n}">Tema ${n} · ${boss ? 'Jefe final' : 'Nivel ' + (k + 1)}</span><h1>${title}</h1>`;
+  const head = `<div class="crumb"><a href="#/tema${n}">← Mapa: ${jLbl(n)}</a></div>
+    <span class="tag j${n}">${jLbl(n)} · ${boss ? 'Jefe final' : 'Nivel ' + (k + 1)}</span><h1>${title}</h1>`;
   const learnHTML = boss ? '' : `<div class="card learn jlearn">${lv.learn}</div>`;
 
   const start = () => {
@@ -610,7 +611,7 @@ function jugarPage(id) {
 
   if (boss) {
     $('#app').innerHTML = head + `<div class="card jend"><div class="jbig">👑</div><h2>¡Llegaste al jefe final!</h2>
-      <p>10 preguntas de <b>todos los niveles</b> del Tema ${n}, <b>distintas de las de tus últimos jefes</b>. Tienes 3 vidas. ¿Preparado?</p><div class="jbtns"><button class="pri" id="jgo">¡A por él! ⚔️</button></div></div>`;
+      <p>10 preguntas de <b>todos los niveles</b> de «${jLbl(n)}», <b>distintas de las de tus últimos jefes</b>. Tienes 3 vidas. ¿Preparado?</p><div class="jbtns"><button class="pri" id="jgo">¡A por él! ⚔️</button></div></div>`;
   } else {
     $('#app').innerHTML = head + `<p class="lead">Primero lee esto (2 minutos). Luego, ${lv.qs.length} preguntas.</p>${learnHTML}
       <p style="text-align:center;margin:22px 0"><button class="pri jgo" id="jgo">¡Entendido, a jugar! 🎮</button></p>`;

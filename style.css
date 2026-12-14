@@ -378,10 +378,10 @@ input.fin.path{flex:1;min-width:160px}
 .pbak{margin:14px 0}.pbak h3{margin:0 0 6px}
 
 /* ===== Teoría en modo juego (Temas 1, 2, 5) ===== */
-:root{--j1:#6b3fb0;--j2:#1f7a5a;--j5:#a35a00}
-@media (prefers-color-scheme:dark){:root{--j1:#b79af0;--j2:#5ccf98;--j5:#f0b060}}
-.j1{--jc:var(--j1)}.j2{--jc:var(--j2)}.j5{--jc:var(--j5)}
-.tag.j1,.tag.j2,.tag.j5{background:var(--jc)}
+:root{--j1:#6b3fb0;--j2:#1f7a5a;--j5:#a35a00;--j6:#b03060}
+@media (prefers-color-scheme:dark){:root{--j1:#b79af0;--j2:#5ccf98;--j5:#f0b060;--j6:#f07ca0}}
+.j1{--jc:var(--j1)}.j2{--jc:var(--j2)}.j5{--jc:var(--j5)}.j6{--jc:var(--j6)}
+.tag.j1,.tag.j2,.tag.j5,.tag.j6{background:var(--jc)}
 .jcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px auto 18px;max-width:900px}
 .jcard{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-top:5px solid var(--jc);border-radius:14px;padding:14px 16px;text-align:left;transition:transform .12s,box-shadow .12s}
 .jcard:hover{transform:translateY(-3px);box-shadow:0 6px 18px rgba(0,0,0,.1)}

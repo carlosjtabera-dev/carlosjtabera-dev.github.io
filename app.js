@@ -65,7 +65,7 @@ function portada() {
     <p class="hsub">Elige un tema para empezar</p>
     <div class="tcards">${card(3)}${card(4)}</div>
     <p class="hsub" style="margin-top:26px">🎮 Teoría en modo juego (Temas 1, 2 y 5)</p>
-    <div class="jcards">${[1, 2, 5].map(n => { const T = TEORIA[n], p = jTotal(n); return `<a class="jcard j${n}" href="#/tema${n}"><span class="je">${T.e}</span><span class="tn">Tema ${n}</span><b>${T.t}</b><span class="ts">${T.niveles.length} niveles + jefe final</span><span class="tp">⭐ ${p.s}/${p.max}</span></a>`; }).join('')}</div>
+    <div class="jcards">${[1, 2, 5, 6].map(n => { const T = TEORIA[n], p = jTotal(n); return `<a class="jcard j${n}" href="#/tema${n}"><span class="je">${T.e}</span><span class="tn">${jLbl(n)}</span><b>${T.t}</b><span class="ts">${T.niveles.length} niveles + jefe final</span><span class="tp">⭐ ${p.s}/${p.max}</span></a>`; }).join('')}</div>
     <a class="xcover" href="#/examen">📝 <b>Modo examen</b><span>Ejercicios nuevos cada vez, sin decirte qué algoritmo es</span></a>
     <a class="xcover pcover" href="#/progreso">📈 <b>Mi progreso</b><span>Mira cómo vas mejorando</span></a>
     <p class="firma">Una web de <b>${AUTOR}</b></p>
@@ -206,7 +206,7 @@ function route() {
   document.body.classList.remove('cover');
   if (!id) portada();
   else if (id === 'tema3' || id === 'tema4') temaPage(+id.slice(4));
-  else if (/^tema[125]$/.test(id)) teoriaPage(+id.slice(4));
+  else if (/^tema[1256]$/.test(id)) teoriaPage(+id.slice(4));
   else if (/^jt\d-/.test(id)) jugarPage(id);
   else if (id === 'examen') examPage();
   else if (id === 'progreso') progresoPage();
@@ -218,8 +218,8 @@ function buildNav() {
   const cur = location.hash.replace(/^#\/?/, '').split('/')[0];
   const sec = n => `<div class="ncol"><a class="nt t${n}" href="#/tema${n}">Tema ${n} · ${TEMAS[n].t}</a>${LESSONS.filter(l => l.tema === n).map(l =>
     `<div class="nl ${cur === l.id ? 'on' : ''}"><a href="#/${l.id}">${l.t}</a><span><a href="#/${l.id}/teoria" title="Teoría">📖</a><a href="#/${l.id}/ejercicios" title="Ejercicios">✏️ ${doneIn(l)}/${l.ex.length}</a></span></div>`).join('')}</div>`;
-  $('#topnav').innerHTML = `<a href="#/">Portada</a><a href="#/tema1" class="${cur === 'tema1' ? 'on' : ''}">Tema 1</a><a href="#/tema2" class="${cur === 'tema2' ? 'on' : ''}">Tema 2</a><a href="#/tema3" class="${cur === 'tema3' ? 'on' : ''}">Tema 3</a><a href="#/tema4" class="${cur === 'tema4' ? 'on' : ''}">Tema 4</a><a href="#/tema5" class="${cur === 'tema5' ? 'on' : ''}">Tema 5</a><a href="#/examen" class="${cur === 'examen' ? 'on' : ''}">📝 Examen</a><a href="#/progreso" class="${cur === 'progreso' ? 'on' : ''}">📈 Mi progreso</a>`;
-  $('#menuPanel').innerHTML = `<div class="mhead"><b>☰ Ir a…</b><button onclick="toggleMenu(false)" title="Cerrar">✕</button></div><div class="ndrop">${sec(3)}${sec(4)}<div class="ncol"><span class="nt">🎮 Teoría en modo juego</span>${[1, 2, 5].map(n => `<div class="nl"><a href="#/tema${n}">${TEORIA[n].e} Tema ${n} · ${TEORIA[n].t}</a><span>⭐ ${jTotal(n).s}/${jTotal(n).max}</span></div>`).join('')}</div><div class="ncol"><span class="nt">Más</span><div class="nl"><a href="#/examen">📝 Modo examen</a></div><div class="nl"><a href="#/progreso">📈 Mi progreso</a></div><div class="nl"><a href="#/">🏠 Portada</a></div></div></div>`;
+  $('#topnav').innerHTML = `<a href="#/">Portada</a><a href="#/tema1" class="${cur === 'tema1' ? 'on' : ''}">Tema 1</a><a href="#/tema2" class="${cur === 'tema2' ? 'on' : ''}">Tema 2</a><a href="#/tema3" class="${cur === 'tema3' ? 'on' : ''}">Tema 3</a><a href="#/tema4" class="${cur === 'tema4' ? 'on' : ''}">Tema 4</a><a href="#/tema5" class="${cur === 'tema5' ? 'on' : ''}">Tema 5</a><a href="#/tema6" class="${cur === "tema6" ? "on" : ""}">🧪 Test</a><a href="#/examen" class="${cur === 'examen' ? 'on' : ''}">📝 Examen</a><a href="#/progreso" class="${cur === 'progreso' ? 'on' : ''}">📈 Mi progreso</a>`;
+  $('#menuPanel').innerHTML = `<div class="mhead"><b>☰ Ir a…</b><button onclick="toggleMenu(false)" title="Cerrar">✕</button></div><div class="ndrop">${sec(3)}${sec(4)}<div class="ncol"><span class="nt">🎮 Teoría en modo juego</span>${[1, 2, 5, 6].map(n => `<div class="nl"><a href="#/tema${n}">${TEORIA[n].e} ${TEORIA[n].lbl ? TEORIA[n].t : "Tema " + n + " · " + TEORIA[n].t}</a><span>⭐ ${jTotal(n).s}/${jTotal(n).max}</span></div>`).join('')}</div><div class="ncol"><span class="nt">Más</span><div class="nl"><a href="#/examen">📝 Modo examen</a></div><div class="nl"><a href="#/progreso">📈 Mi progreso</a></div><div class="nl"><a href="#/">🏠 Portada</a></div></div></div>`;
 }
 function toggleMenu(v) { const o = v ?? !document.body.classList.contains('menu-open'); document.body.classList.toggle('menu-open', o); }
 document.addEventListener('click', e => { if (!document.body.classList.contains('menu-open')) return; if (e.target.closest('#menuPanel a') || (!e.target.closest('#menuPanel') && !e.target.closest('#menuBtn'))) toggleMenu(false); });
