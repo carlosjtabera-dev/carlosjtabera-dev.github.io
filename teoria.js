@@ -502,7 +502,26 @@ const JKEY = 'ia-juego-v1';
 let JSTARS = (() => { try { return JSON.parse(localStorage.getItem(JKEY)) || {}; } catch (e) { return {}; } })();
 const jSave = () => { try { localStorage.setItem(JKEY, JSON.stringify(JSTARS)); } catch (e) {} };
 const jShuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const jStars = n => '★★★'.slice(0, n) + '☆☆☆'.slice(0, 3 - n);
+// Jefe final: 10 preguntas repartidas entre todos los niveles, priorizando las que aún no han salido en jefes anteriores.
+function jBossPool(n) {
+  const key = 'jbossVisto' + n, all = TEORIA[n].niveles.flatMap(l => l.qs);
+  let visto = new Set(); try { visto = new Set(JSON.parse(localStorage.getItem(key) || '[]')); } catch (e) {}
+  if (all.filter(q => !visto.has(q[0])).length < 10) visto = new Set();
+  const colas = jShuffle(TEORIA[n].niveles.map(l => { const s = jShuffle(l.qs); return s.filter(q => !visto.has(q[0])).concat(s.filter(q => visto.has(q[0]))); }));
+  const out = [];
+  while (out.length < 10 && colas.some(c => c.length)) {
+    for (const c of colas) {
+      if (out.length >= 10) break;
+      const i = c.findIndex(q => !visto.has(q[0]));
+      if (i >= 0) out.push(c.splice(i, 1)[0]);
+    }
+    if (out.length < 10 && !colas.some(c => c.some(q => !visto.has(q[0])))) colas.forEach(c => { while (out.length < 10 && c.length) out.push(c.shift()); });
+  }
+  out.forEach(q => visto.add(q[0]));
+  try { localStorage.setItem(key, JSON.stringify([...visto])); } catch (e) {}
+  return jShuffle(out);
+}
+const jStars = n =>'★★★'.slice(0, n) + '☆☆☆'.slice(0, 3 - n);
 const jKey = (n, k) => n + '-' + k;
 const jUnlocked = (n, k) => k === 0 || (k === 'boss' ? TEORIA[n].niveles.every((_, i) => JSTARS[jKey(n, i)] >= 1) : JSTARS[jKey(n, k - 1)] >= 1);
 const jTotal = n => { const L = TEORIA[n].niveles.length + 1; let s = 0; for (let i = 0; i < L - 1; i++) s += JSTARS[jKey(n, i)] || 0; s += JSTARS[jKey(n, 'boss')] || 0; return { s, max: 3 * L }; };
@@ -538,7 +557,7 @@ function jugarPage(id) {
   const boss = k === 'boss', lv = boss ? null : T.niveles[k];
   const title = boss ? '👑 Jefe final' : `${lv.e} ${lv.t}`;
   document.title = `${boss ? 'Jefe final' : lv.t} · Tema ${n}`;
-  const pool = boss ? jShuffle(T.niveles.flatMap(l => l.qs)).slice(0, 10) : jShuffle(lv.qs);
+  const pool = boss ? jBossPool(n) : jShuffle(lv.qs);
   const head = `<div class="crumb"><a href="#/tema${n}">← Mapa del Tema ${n}</a></div>
     <span class="tag j${n}">Tema ${n} · ${boss ? 'Jefe final' : 'Nivel ' + (k + 1)}</span><h1>${title}</h1>`;
   const learnHTML = boss ? '' : `<div class="card learn jlearn">${lv.learn}</div>`;
