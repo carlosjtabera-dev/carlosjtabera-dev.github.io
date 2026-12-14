@@ -610,7 +610,7 @@ function jugarPage(id) {
 
   if (boss) {
     $('#app').innerHTML = head + `<div class="card jend"><div class="jbig">👑</div><h2>¡Llegaste al jefe final!</h2>
-      <p>10 preguntas al azar de todo el Tema ${n}. Tienes 3 vidas. ¿Preparado?</p><div class="jbtns"><button class="pri" id="jgo">¡A por él! ⚔️</button></div></div>`;
+      <p>10 preguntas de <b>todos los niveles</b> del Tema ${n}, <b>distintas de las de tus últimos jefes</b>. Tienes 3 vidas. ¿Preparado?</p><div class="jbtns"><button class="pri" id="jgo">¡A por él! ⚔️</button></div></div>`;
   } else {
     $('#app').innerHTML = head + `<p class="lead">Primero lee esto (2 minutos). Luego, ${lv.qs.length} preguntas.</p>${learnHTML}
       <p style="text-align:center;margin:22px 0"><button class="pri jgo" id="jgo">¡Entendido, a jugar! 🎮</button></p>`;
